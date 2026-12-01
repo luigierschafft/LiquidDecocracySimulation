@@ -137,6 +137,10 @@ export function buildView(
     .filter((s) => s.authorId === me && nodesOf(s.id).some((n) => n.authorId !== me))
     .map((s) => s.id)
 
+  // Posts by real people (not bots) get attention first: that is who the lab is for
+  const botIds = new Set(snap.members.filter((m) => m.personaId).map((m) => m.id))
+  const byHumans = byNewest.filter((id) => !botIds.has(visible.find((s) => s.id === id)!.authorId))
+  add(byHumans, 2)
   add(ownWithReplies, 1)
   add(byNewest, 2)
   add(byActivity, 2)

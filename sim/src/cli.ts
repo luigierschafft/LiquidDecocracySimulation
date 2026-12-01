@@ -141,7 +141,9 @@ async function cmdLab(flags: Record<string, string | boolean>, offline: boolean)
     liveIntervalMs: liveMinutes ? liveMinutes * 60_000 : undefined,
     allPhases: flags['all-phases'] === true || typeof flags.focus === 'string',
     focus:
-      flags.focus === 'vote'
+      flags.focus === 'human'
+        ? 'behaving like a real, engaged member: read, vote where you have an opinion (proposals, improvements, agree/disagree/pass, rate arguments), and write: reply to others with arguments or comments, especially to real people (names without 🤖). Help with project plans when a proposal has support. Do not open new topics.'
+        : flags.focus === 'vote'
         ? 'taking part: vote on proposals and on suggested improvements, say agree/disagree/pass to statements, rate how convincing arguments are, write pro or contra arguments, suggest improvements, and help with project plans (start one for a well-supported proposal, suggest content for its sections, comment). Write a new proposal only if no existing one reflects your view. Do not open new topics.'
         : typeof flags.focus === 'string'
           ? flags.focus

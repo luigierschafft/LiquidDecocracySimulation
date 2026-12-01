@@ -4,6 +4,7 @@ import type { Brain } from './brain/types'
 import type { RunLog, SimEvent } from './log'
 import { Rng } from './rng'
 import { describeAction } from './runner'
+import { BudgetExhaustedError } from './brain/llm'
 import { STATUS_LABEL, type IssueStatus, type Persona, type TopicListItem, type World, type WorldSnapshot } from './types'
 import { buildView, resolveAction } from './view'
 
@@ -105,7 +106,9 @@ export async function runLab(opts: LabOptions) {
 
     let active = 0
     let actionCount = 0
-    for (const persona of rng.shuffle(personas)) {
+    for (const basePersona of rng.shuffle(personas)) {
+      // one extra action per visit, so a bot can vote AND write
+      const persona = { ...basePersona, maxActions: Math.min(4, basePersona.maxActions + 1) }
       if (!rng.chance(persona.activity)) {
         log.emit({ kind: 'absent', round, persona: persona.id })
         continue
@@ -147,7 +150,9 @@ export async function runLab(opts: LabOptions) {
         continue
       }
 
-      const decision = await brain.decide({
+      let decision
+      try {
+        decision = await brain.decide({
         persona,
         personaNames,
         axis: null,
@@ -157,7 +162,15 @@ export async function runLab(opts: LabOptions) {
         news: [],
         otherTopics: topics.filter((t) => t.id !== topic?.id).map((t) => t.title).slice(0, 12),
         focus: opts.focus,
-      })
+        })
+      } catch (e) {
+        if (!(e instanceof BudgetExhaustedError) || !live) throw e
+        const now = new Date()
+        const tomorrow = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 2)
+        console.log(`   ⏸ ${e.message}\n   … warte bis ${new Date(tomorrow).toISOString().slice(0, 16)} UTC`)
+        await sleep(tomorrow - Date.now())
+        break
+      }
       log.emit(
         {
           kind: 'decision',

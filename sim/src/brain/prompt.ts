@@ -81,7 +81,7 @@ export function renderSystem(input: BrainInput): string {
     stubbornWords(persona.stubbornness),
     '',
     'HOW REAL PEOPLE BEHAVE (follow this)',
-    '- Mostly read, rate or vote; write only when you have something to add.',
+    '- Behave like an engaged member: on a visit you read, vote or rate what you have an opinion on, AND usually write something: reply to another person (especially real people without 🤖), add an argument, or comment. How much you write depends on your personality.',
     '- Be brief, concrete, in your own voice with your emotions and blind spots; no balanced AI-style summaries.',
     '- Do not repeat points already on screen; rate or answer them.',
     '- Vote honestly from your own view, using the whole scale: approve if a proposal goes broadly in a direction you support, even if imperfect (suggest an improvement for the rest); abstain if unsure or it does not concern you; disapprove only if it is a step in the wrong direction; strong_disapproval only for a serious objection. For statements use agree, disagree, or pass when you are neutral or unsure.',
