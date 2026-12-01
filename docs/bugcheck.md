@@ -68,6 +68,12 @@ Die Reparaturen sind in Code (`app/`, `lib/`) und in einer neuen Migration: `sup
 
 ---
 
+### Nachtrag (später am selben Tag)
+
+14. **Alle KI-Funktionen der App waren kaputt:** Groq hat die Modelle `llama-3.3-70b-versatile` und `llama-3.1-8b-instant` abgeschaltet (Fehler 404 `model_not_found`).
+    → Umgestellt auf `openai/gpt-oss-120b` und `openai/gpt-oss-20b` (`lib/ai/client.ts`). Getestet mit echtem Groq. Wirkt erst nach dem Merge und Deploy auf Vercel.
+15. **Eingespielt in Supabase** (Projekt liquid-democracy-auroville, 1. Dezember 2026): beide neuen Migrationen. Die 8 Demo-Mitglieder samt ihrer 4 Themen und 8 Initiativen sind gelöscht.
+
 ## Noch offen (bewusst nicht angefasst)
 
 Diese Punkte brauchen eine Entscheidung oder größere Umbauten:

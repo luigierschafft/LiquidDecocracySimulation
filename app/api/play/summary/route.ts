@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import Groq from 'groq-sdk'
+import { groq } from '@/lib/ai/client'
 
 export async function POST(req: NextRequest) {
-  const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
   const { context } = await req.json()
   if (!context) return NextResponse.json({ error: 'Missing context' }, { status: 400 })
 
   const completion = await groq.chat.completions.create({
-    model: 'llama-3.1-8b-instant',
+    model: 'openai/gpt-oss-20b',
     max_tokens: 400,
     messages: [
       {

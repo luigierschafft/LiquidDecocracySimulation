@@ -1,4 +1,7 @@
 import Groq from 'groq-sdk'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import path from 'node:path'
+import { SIM_DIR } from '../env'
 import { z } from 'zod'
 import { renderSystem, renderUser } from './prompt'
 import type { Brain, BrainInput, Decision } from './types'
@@ -38,13 +41,55 @@ export function parseDecision(text: string): { ok: true; decision: Decision } | 
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
 
+/**
+ * Daily token budget shared by all runs (file sim/runs/usage.json), so the
+ * bots never eat the whole free Groq quota that the app needs too.
+ */
+export class TokenBudget {
+  private file = path.join(SIM_DIR, 'runs', 'usage.json')
+  constructor(readonly dailyTokens: number) {}
+
+  private today() {
+    return new Date().toISOString().slice(0, 10)
+  }
+
+  used(): number {
+    try {
+      const data = JSON.parse(readFileSync(this.file, 'utf8')) as Record<string, number>
+      return data[this.today()] ?? 0
+    } catch {
+      return 0
+    }
+  }
+
+  add(tokens: number) {
+    mkdirSync(path.dirname(this.file), { recursive: true })
+    let data: Record<string, number> = {}
+    if (existsSync(this.file)) {
+      try {
+        data = JSON.parse(readFileSync(this.file, 'utf8'))
+      } catch {
+        data = {}
+      }
+    }
+    data[this.today()] = (data[this.today()] ?? 0) + tokens
+    writeFileSync(this.file, JSON.stringify(data, null, 2))
+  }
+
+  exhausted() {
+    return this.dailyTokens > 0 && this.used() >= this.dailyTokens
+  }
+}
+
+export class BudgetExhaustedError extends Error {}
+
 /** Persona brain backed by Groq (same provider the app already uses). */
 export class GroqBrain implements Brain {
   readonly name: string
   private client: Groq
   private stats = { calls: 0, promptTokens: 0, completionTokens: 0 }
 
-  constructor(apiKey: string, private model: string, private temperature = 0.9) {
+  constructor(apiKey: string, private model: string, private temperature = 0.9, private budget: TokenBudget | null = null) {
     this.client = new Groq({ apiKey, maxRetries: 0 })
     this.name = `groq:${model}`
   }
@@ -54,18 +99,26 @@ export class GroqBrain implements Brain {
   }
 
   async complete(messages: { role: 'system' | 'user' | 'assistant'; content: string }[], json = true): Promise<string> {
+    if (this.budget?.exhausted()) {
+      throw new BudgetExhaustedError(
+        `Tageslimit erreicht (${this.budget.used().toLocaleString('de-DE')} von ${this.budget.dailyTokens.toLocaleString('de-DE')} Tokens). Morgen geht es weiter, oder SIM_DAILY_TOKENS erhöhen.`
+      )
+    }
     for (let attempt = 0; ; attempt++) {
       try {
         const res = await this.client.chat.completions.create({
           model: this.model,
           messages,
           temperature: this.temperature,
-          max_tokens: 700,
+          max_tokens: 1500,
+          // gpt-oss models think before answering; keep that short to save tokens
+          ...(this.model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' as const } : {}),
           ...(json ? { response_format: { type: 'json_object' as const } } : {}),
         })
         this.stats.calls++
         this.stats.promptTokens += res.usage?.prompt_tokens ?? 0
         this.stats.completionTokens += res.usage?.completion_tokens ?? 0
+        this.budget?.add(res.usage?.total_tokens ?? (res.usage?.prompt_tokens ?? 0) + (res.usage?.completion_tokens ?? 0))
         return res.choices[0]?.message?.content ?? ''
       } catch (e) {
         const err = e as { status?: number; headers?: Record<string, string>; message?: string }

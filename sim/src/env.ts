@@ -36,6 +36,10 @@ export interface SimConfig {
   emailDomain: string
   titlePrefix: string
   allowSharedDb: boolean
+  /** Max tokens per day for all bot runs together (0 = unlimited) */
+  dailyTokens: number
+  /** Bot password when accounts were created by SQL (no service key) */
+  botPassword: string | null
 }
 
 export class ConfigError extends Error {}
@@ -62,7 +66,7 @@ export function loadConfig(need: { supabase: boolean; llm: boolean }): SimConfig
   if (need.supabase) {
     if (!env.SIM_SUPABASE_URL) missing.push('SIM_SUPABASE_URL')
     if (!env.SIM_SUPABASE_ANON_KEY) missing.push('SIM_SUPABASE_ANON_KEY')
-    if (!env.SIM_SUPABASE_SERVICE_ROLE_KEY) missing.push('SIM_SUPABASE_SERVICE_ROLE_KEY')
+    if (!env.SIM_SUPABASE_SERVICE_ROLE_KEY && !env.SIM_BOT_PASSWORD) missing.push('SIM_SUPABASE_SERVICE_ROLE_KEY (oder SIM_BOT_PASSWORD)')
   }
   if (need.llm && !env.GROQ_API_KEY) missing.push('GROQ_API_KEY')
   if (missing.length > 0) {
@@ -77,10 +81,12 @@ export function loadConfig(need: { supabase: boolean; llm: boolean }): SimConfig
     anonKey: env.SIM_SUPABASE_ANON_KEY ?? '',
     serviceRoleKey: env.SIM_SUPABASE_SERVICE_ROLE_KEY ?? '',
     groqApiKey: env.GROQ_API_KEY ?? null,
-    model: env.SIM_MODEL || 'llama-3.3-70b-versatile',
+    model: env.SIM_MODEL || 'openai/gpt-oss-120b',
     platformSlug: env.SIM_PLATFORM_SLUG || 'test',
     emailDomain: env.SIM_EMAIL_DOMAIN || 'agora-sim.example.com',
     titlePrefix: env.SIM_TITLE_PREFIX ?? '[Sim] ',
     allowSharedDb: env.SIM_ALLOW_SHARED_DB === '1',
+    dailyTokens: env.SIM_DAILY_TOKENS ? Number(env.SIM_DAILY_TOKENS) : 60000,
+    botPassword: env.SIM_BOT_PASSWORD || null,
   }
 }

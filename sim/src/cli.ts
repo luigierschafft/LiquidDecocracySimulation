@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { GroqBrain } from './brain/llm'
+import { BudgetExhaustedError, GroqBrain, TokenBudget } from './brain/llm'
 import { OfflineBrain } from './brain/offline'
 import type { Brain } from './brain/types'
 import { cleanupAccounts, runChecks } from './checks'
@@ -77,7 +77,7 @@ async function cmdRun(flags: Record<string, string | boolean>, offline: boolean)
   const seed = flags.seed ? Number(flags.seed) : seedFromString(new Date().toISOString())
   if (!Number.isFinite(rounds) || rounds < 1) throw new Error('--rounds muss eine Zahl ≥ 1 sein')
 
-  const brain: Brain = noLlm ? new OfflineBrain(seed) : new GroqBrain(cfg!.groqApiKey!, cfg!.model)
+  const brain: Brain = noLlm ? new OfflineBrain(seed) : new GroqBrain(cfg!.groqApiKey!, cfg!.model, 0.9, new TokenBudget(cfg!.dailyTokens))
   const world = offline
     ? new MemoryWorld()
     : new SupabaseWorld(cfg!, { topicId: typeof flags.topic === 'string' ? flags.topic : undefined })
@@ -126,7 +126,7 @@ async function cmdLab(flags: Record<string, string | boolean>, offline: boolean)
   const liveMinutes = flags.live === true ? 30 : flags.live ? Number(flags.live) : 0
   const rounds = flags.rounds ? Number(flags.rounds) : liveMinutes ? Number.POSITIVE_INFINITY : 5
   const seed = flags.seed ? Number(flags.seed) : seedFromString(new Date().toISOString())
-  const brain: Brain = noLlm ? new OfflineBrain(seed) : new GroqBrain(cfg!.groqApiKey!, cfg!.model)
+  const brain: Brain = noLlm ? new OfflineBrain(seed) : new GroqBrain(cfg!.groqApiKey!, cfg!.model, 0.9, new TokenBudget(cfg!.dailyTokens))
   const world = offline ? new MemoryWorld() : new SupabaseWorld(cfg!)
   const dir = runDirName(offline ? 'lab_offline' : 'lab')
   const log = new RunLog(dir)
@@ -229,7 +229,8 @@ async function main() {
 }
 
 main().catch((e) => {
-  if (e instanceof ConfigError) console.error(`\n${e.message}\n`)
+  if (e instanceof BudgetExhaustedError) console.error(`\n⏸ ${e.message}\n`)
+  else if (e instanceof ConfigError) console.error(`\n${e.message}\n`)
   else console.error(`\n✗ ${e instanceof Error ? e.message : String(e)}\n`)
   process.exitCode = 1
 })

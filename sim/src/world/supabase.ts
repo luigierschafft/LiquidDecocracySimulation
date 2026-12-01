@@ -125,9 +125,20 @@ export async function ensureBotAccount(
   return { id, client }
 }
 
+/** Log in a bot whose account was created beforehand (SQL), using SIM_BOT_PASSWORD. */
+export async function loginBot(cfg: SimConfig, personaId: string): Promise<{ id: string; client: SupabaseClient }> {
+  const client = createClient(cfg.supabaseUrl, cfg.anonKey, NO_SESSION)
+  const { data, error } = await client.auth.signInWithPassword({ email: botEmail(cfg, personaId), password: cfg.botPassword ?? '' })
+  if (error || !data.user) {
+    throw new Error(`Login für Bot ${personaId} fehlgeschlagen (${error?.message}). Wurden die Bot-Konten angelegt?`)
+  }
+  return { id: data.user.id, client }
+}
+
 export class SupabaseWorld implements World {
   readonly kind = 'supabase' as const
-  private admin: SupabaseClient
+  /** Service-role client, or null when running without the service key */
+  private admin: SupabaseClient | null
   private clients = new Map<string, SupabaseClient>()
   private memberIds: Record<string, string> = {}
   private topicId = ''
@@ -135,18 +146,36 @@ export class SupabaseWorld implements World {
   private platformId = ''
 
   constructor(private cfg: SimConfig, private opts: { topicId?: string } = {}) {
-    this.admin = adminClient(cfg)
+    this.admin = cfg.serviceRoleKey ? adminClient(cfg) : null
+  }
+
+  /** Client for reading: service role if available, otherwise a bot session */
+  private get db(): SupabaseClient {
+    if (this.admin) return this.admin
+    const first = this.clients.values().next().value
+    if (!first) throw new Error('Noch kein Bot angemeldet')
+    return first
+  }
+
+  private warned = false
+  private warnNoAdmin(what: string) {
+    if (this.warned) return
+    this.warned = true
+    console.warn(`   ⚠ Ohne Service-Key: ${what} wird übersprungen.`)
   }
 
   async prepareAccounts(personas: Persona[]): Promise<PreparedWorld> {
-    await assertTestDatabase(this.cfg, this.admin)
+    const anon = createClient(this.cfg.supabaseUrl, this.cfg.anonKey, NO_SESSION)
+    await assertTestDatabase(this.cfg, this.admin ?? anon)
 
-    const { data: platform } = await this.admin.from('platform').select('id, slug').eq('slug', this.cfg.platformSlug).maybeSingle()
+    const { data: platform } = await (this.admin ?? anon).from('platform').select('id, slug').eq('slug', this.cfg.platformSlug).maybeSingle()
     if (!platform) throw new Error(`Plattform "${this.cfg.platformSlug}" gibt es nicht. Sind alle Migrationen eingespielt?`)
     this.platformId = platform.id
 
     for (const p of personas) {
-      const { id, client } = await ensureBotAccount(this.cfg, this.admin, this.platformId, p)
+      const { id, client } = this.admin
+        ? await ensureBotAccount(this.cfg, this.admin, this.platformId, p)
+        : await loginBot(this.cfg, p.id)
       this.memberIds[p.id] = id
       this.clients.set(p.id, client)
     }
@@ -159,7 +188,7 @@ export class SupabaseWorld implements World {
   }
 
   async listTopics(): Promise<TopicListItem[]> {
-    const { data, error } = await this.admin
+    const { data, error } = await this.db
       .from('issue')
       .select('id, title, description, status, author_id, created_at')
       .eq('platform_id', this.platformId)
@@ -186,7 +215,7 @@ export class SupabaseWorld implements World {
   async botTopicsSince(sinceIso: string): Promise<number> {
     const ids = Object.values(this.memberIds)
     if (ids.length === 0) return 0
-    const { count } = await this.admin
+    const { count } = await this.db
       .from('issue')
       .select('id', { count: 'exact', head: true })
       .eq('platform_id', this.platformId)
@@ -199,7 +228,7 @@ export class SupabaseWorld implements World {
     await this.prepareAccounts(personas)
 
     if (this.opts.topicId) {
-      const { data: issue } = await this.admin.from('issue').select('id, area_id').eq('id', this.opts.topicId).maybeSingle()
+      const { data: issue } = await this.db.from('issue').select('id, area_id').eq('id', this.opts.topicId).maybeSingle()
       if (!issue) throw new Error(`Topic ${this.opts.topicId} nicht gefunden`)
       this.topicId = issue.id
       this.areaId = issue.area_id
@@ -238,27 +267,27 @@ export class SupabaseWorld implements World {
 
   private async findArea(name?: string): Promise<string | null> {
     if (name) {
-      const { data } = await this.admin.from('area').select('id').eq('name', name).limit(1)
+      const { data } = await this.db.from('area').select('id').eq('name', name).limit(1)
       if (data?.[0]) return data[0].id
     }
-    const { data } = await this.admin.from('area').select('id').order('name').limit(1)
+    const { data } = await this.db.from('area').select('id').order('name').limit(1)
     return data?.[0]?.id ?? null
   }
 
   async setStatus(status: IssueStatus) {
     // Like app/api/admin/transition (runs with the service role)
+    if (!this.admin) return this.warnNoAdmin('Phasen-Wechsel von Bot-Themen')
     const { error } = await this.admin.from('issue').update({ status }).eq('id', this.topicId)
     if (error) throw new Error(`Phase setzen fehlgeschlagen: ${fmt(error)}`)
   }
 
   async snapshot(): Promise<WorldSnapshot> {
-    const a = this.admin
-    const { data: issue, error } = await a.from('issue').select('id, title, description, status, area_id').eq('id', this.topicId).single()
+    const a = this.db
+    const { data: issue, error } = await a.from('issue').select('id, title, description, status, area_id, author_id').eq('id', this.topicId).single()
     if (error || !issue) throw new Error(`Topic lesen: ${fmt(error)}`)
 
     const { data: pms } = await a.from('platform_member').select('user_id').eq('platform_id', this.platformId).eq('status', 'approved')
     const memberIdList = Array.from(new Set([...(pms ?? []).map((r) => r.user_id as string), ...Object.values(this.memberIds)]))
-    const { data: members } = await a.from('member').select('id, display_name, email').in('id', memberIdList)
     const personaByMember = new Map(Object.entries(this.memberIds).map(([pid, mid]) => [mid, pid]))
 
     const { data: statements } = await a
@@ -291,6 +320,14 @@ export class SupabaseWorld implements World {
 
     const rows = <T>(x: unknown) => (x ?? []) as T[]
     type R = Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
+    // Without the service key a bot only sees its own platform membership:
+    // also include everyone who wrote or voted in this topic.
+    const authorIds = [issue.author_id, ...rows<R>(statements), ...rows<R>(nodes), ...rows<R>(proposals), ...rows<R>(args), ...rows<R>(imps)]
+      .map((x) => (typeof x === 'string' ? x : (x.author_id as string)))
+      .concat(rows<R>(votes).map((v) => v.user_id as string), rows<R>(ratings).map((r) => r.user_id as string))
+      .filter(Boolean)
+    const allMemberIds = Array.from(new Set([...memberIdList, ...authorIds]))
+    const { data: members } = await a.from('member').select('id, display_name, email').in('id', allMemberIds)
 
     return {
       topic: {

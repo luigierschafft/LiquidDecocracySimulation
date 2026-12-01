@@ -115,6 +115,18 @@ npm run sim:run
 
 ---
 
+## Token sparen (Groq gratis)
+
+- `SIM_DAILY_TOKENS=60000` in `sim/.env.sim` ist das Tageslimit für alle Bot-Läufe zusammen (Standard 60.000, 0 = kein Limit). Ist es erreicht, pausieren die Bots bis zum nächsten Tag.
+- Eine Runde mit 12 Bots braucht etwa 8.000–12.000 Tokens.
+- Sparsamer: `SIM_MODEL=openai/gpt-oss-20b`, weniger Bots (`--personas lena,marco,karthik`) oder seltener (`--live 120`).
+
+## Ohne Service-Key
+
+Statt `SIM_SUPABASE_SERVICE_ROLE_KEY` kann `SIM_BOT_PASSWORD` gesetzt sein. Dann müssen die Bot-Konten schon existieren (angelegt per SQL, wie für Persona Lab geschehen). Einschränkungen: Bot-Themen wechseln die Phase nicht automatisch, und Delegations-Stimmen der Bots werden nicht übernommen.
+
+Läuft die Simulation hinter einem Proxy (zum Beispiel in Claude Code im Web), starte sie mit `NODE_USE_ENV_PROXY=1`.
+
 ## Alle Befehle
 
 | Befehl | Was er tut |
@@ -153,7 +165,7 @@ Optionen für `sim:run` (nach `--`):
 6. Die Aktion wird genau so gespeichert, wie es die App tut. Abstimmungen laufen über dieselbe Delegationslogik (`lib/delegation/resolveProxy.ts`).
 7. Am Ende entsteht `bericht.md` mit diesen Abschnitten: Fehler der Plattform, Verwirrung, Beteiligung, Diskussion, Abstimmung, Delegation, Meinungsänderungen und Verlauf.
 
-**Kosten:** Ein Lauf mit 12 Personas und 12 Runden braucht etwa 60–90 KI-Aufrufe, das sind ein paar hunderttausend Tokens. Das kostenlose Groq-Kontingent hat Tageslimits. Wird es knapp, wartet die Simulation automatisch. Für größere Läufe nimmst du weniger Runden, weniger Personas oder `SIM_MODEL=llama-3.1-8b-instant` (günstiger, aber weniger realistisch).
+**Kosten:** Ein Lauf mit 12 Personas und 12 Runden braucht etwa 60–90 KI-Aufrufe, das sind ein paar hunderttausend Tokens. Das kostenlose Groq-Kontingent hat Tageslimits. Wird es knapp, wartet die Simulation automatisch. Für größere Läufe nimmst du weniger Runden, weniger Personas oder `SIM_MODEL=openai/gpt-oss-20b` (günstiger, aber weniger realistisch).
 
 ---
 
