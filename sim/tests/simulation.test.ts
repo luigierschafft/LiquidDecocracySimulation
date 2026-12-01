@@ -123,3 +123,33 @@ test('lab mode: bots open at most one topic per round and visit human topics', a
   const snap = await world.snapshot()
   assert.ok(snap.members.every((m) => m.name.endsWith('🤖') && !personas.some((p) => m.name.includes(p.name))), 'bots show their role, not their name')
 })
+
+test('new actions: rate arguments, vote on improvements, plans', async () => {
+  const world = new MemoryWorld()
+  const prepared = await world.prepare(personas, scenario)
+  await world.setStatus('voting')
+  const st = await world.act('lena', { type: 'statement', text: 'Fix leaks first' })
+  const arg = await world.act('karthik', { type: 'argument', statementId: st.createdId!, parentId: null, stance: 'pro', text: 'Leaks waste a lot' })
+  const p = await world.act('joost', { type: 'proposal', text: 'Pilot meters in two communities' })
+  await world.act('gopal', { type: 'improvement', proposalId: p.createdId!, text: 'Add a cost cap' })
+  const snap = await world.snapshot()
+  const me = prepared.memberIds.claire
+  const view = buildView(snap, personas.find((x) => x.id === 'claire')!, me, 1, new Rng(1))
+  for (const raw of [
+    { type: 'rate_argument', target: 'A1', value: 8 },
+    { type: 'vote_improvement', target: 'I1', vote: 'approve' },
+    { type: 'start_plan', target: 'P1' },
+  ]) {
+    const r = resolveAction(raw, view, me)
+    assert.ok('action' in r, JSON.stringify(r))
+    assert.ok((await world.act('claire', r.action)).ok)
+  }
+  const after = await world.snapshot()
+  assert.equal(after.nodes.find((n) => n.id === arg.createdId)!.ratings[0].rating, 8)
+  assert.equal(after.proposals[0].improvements[0].votes[0].vote, 'approve')
+  assert.ok(after.proposals[0].plan)
+  const view2 = buildView(after, personas.find((x) => x.id === 'joost')!, prepared.memberIds.joost, 2, new Rng(1))
+  const c = resolveAction({ type: 'section_suggestion', target: 'D1', text: 'Start with the two communities that volunteer' }, view2, prepared.memberIds.joost)
+  assert.ok('action' in c && (await world.act('joost', c.action)).ok)
+  assert.ok('problem' in resolveAction({ type: 'start_plan', target: 'P1' }, view2, prepared.memberIds.joost))
+})

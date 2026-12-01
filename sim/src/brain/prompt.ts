@@ -39,6 +39,11 @@ const ACTION_HELP: Record<ActionType, string> = {
   vote_proposal: `{"type":"vote_proposal","target":"P1","vote":"approve|abstain|disapprove|strong_disapproval"}`,
   delegate: `{"type":"delegate","to":"M1"} (they vote for you on this topic)`,
   revoke_delegation: `{"type":"revoke_delegation"}`,
+  rate_argument: `{"type":"rate_argument","target":"A1","value":<0-10 how convincing>}`,
+  vote_improvement: `{"type":"vote_improvement","target":"I1","vote":"approve|abstain|disapprove|strong_disapproval"}`,
+  start_plan: `{"type":"start_plan","target":"P1"} (start a project plan for a proposal with good support)`,
+  plan_comment: `{"type":"plan_comment","target":"L1","text":"<comment on the plan>"}`,
+  section_suggestion: `{"type":"section_suggestion","target":"D1","text":"<what this plan section should contain>"}`,
   topic: `{"type":"topic","title":"<new discussion topic, max ${TOPIC_TITLE_MAX} characters>","description":"<what should be discussed and why, max ${TOPIC_DESCRIPTION_MAX} characters>"}  (only if it really matters and no open topic covers it)`,
 }
 
@@ -79,6 +84,7 @@ export function renderSystem(input: BrainInput): string {
     '- Mostly read, rate or vote; write only when you have something to add.',
     '- Be brief, concrete, in your own voice with your emotions and blind spots; no balanced AI-style summaries.',
     '- Do not repeat points already on screen; rate or answer them.',
+    '- Vote honestly from your own view, using the whole scale: approve if a proposal goes broadly in a direction you support, even if imperfect (suggest an improvement for the rest); abstain if unsure or it does not concern you; disapprove only if it is a step in the wrong direction; strong_disapproval only for a serious objection. For statements use agree, disagree, or pass when you are neutral or unsure.',
     '- You only know your screen and memory; do not invent platform features.',
     BEHAVIOR_HINT[persona.behavior] ? `- ${BEHAVIOR_HINT[persona.behavior]}` : '',
     '- If the platform confuses you, say so in "confusion".',
@@ -103,7 +109,8 @@ function renderScreen(view: PersonaView): string {
       .join(', ')
     lines.push(`[${s.ref}] "${s.text}" — by ${s.mine ? 'you' : s.author} · ${stats.join(' · ')}${mine ? ` · ${mine}` : ''}`)
     for (const a of s.args) {
-      lines.push(`    [${a.ref}] ${a.type.toUpperCase()} by ${a.mine ? 'you' : a.author}: "${a.text}"`)
+      const ar = a.avgRating !== null ? ` · convincing ${a.avgRating.toFixed(1)}/10` : ''
+      lines.push(`    [${a.ref}] ${a.type.toUpperCase()} by ${a.mine ? 'you' : a.author}: "${a.text}"${ar}${a.myRating !== null ? ` · you rated ${a.myRating}` : ''}`)
     }
     if (s.moreArgs > 0) lines.push(`    (+${s.moreArgs} more arguments you did not open)`)
   }
@@ -120,7 +127,19 @@ function renderScreen(view: PersonaView): string {
           my
       )
       for (const a of p.args) lines.push(`    ${a.type.toUpperCase()} by ${a.author}: "${a.text}"`)
-      for (const m of p.improvements) lines.push(`    IMPROVEMENT by ${m.author}: "${m.text}"`)
+      for (const m of p.improvements) {
+        lines.push(`    [${m.ref}] IMPROVEMENT by ${m.author}: "${m.text}" · ${m.approve} for / ${m.against} against${m.myVote ? ` · you: ${m.myVote}` : ''}`)
+      }
+      if (p.plan) {
+        lines.push(`    [${p.plan.ref}] PROJECT PLAN for ${p.ref}:`)
+        for (const sec of p.plan.sections) {
+          const c = sec.content ? `"${sec.content.slice(0, 70)}${sec.content.length > 70 ? '…' : ''}"` : '(empty)'
+          lines.push(`      [${sec.ref}] ${sec.title}: ${c}${sec.suggestions ? ` · ${sec.suggestions} suggestions` : ''}`)
+        }
+        for (const c of p.plan.comments) lines.push(`      COMMENT by ${c.author}: "${c.text}"`)
+      } else {
+        lines.push(`    (no project plan yet)`)
+      }
     }
   } else if (view.phase === 'admission') {
     lines.push('', 'PROPOSALS: not open yet in this phase.')

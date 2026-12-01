@@ -142,7 +142,7 @@ async function cmdLab(flags: Record<string, string | boolean>, offline: boolean)
     allPhases: flags['all-phases'] === true || typeof flags.focus === 'string',
     focus:
       flags.focus === 'vote'
-        ? 'voting and debating. Vote on the proposals (approve / abstain / disapprove / strong_disapproval), say agree/disagree to statements, write pro or contra arguments under existing statements and proposals, answer other people, and suggest concrete improvements. Write a new proposal only if no existing proposal reflects your view. Do not open new topics.'
+        ? 'taking part: vote on proposals and on suggested improvements, say agree/disagree/pass to statements, rate how convincing arguments are, write pro or contra arguments, suggest improvements, and help with project plans (start one for a well-supported proposal, suggest content for its sections, comment). Write a new proposal only if no existing one reflects your view. Do not open new topics.'
         : typeof flags.focus === 'string'
           ? flags.focus
           : undefined,

@@ -132,12 +132,12 @@ export async function runLab(opts: LabOptions) {
       }
       const view = buildView(snap, persona, me, round, rng)
       if (topic && opts.allPhases) {
-        view.allowed = ['statement', 'argument', 'rate', 'vote_statement', 'proposal', 'proposal_argument', 'improvement', 'vote_proposal', 'delegate', 'revoke_delegation']
+        view.allowed = ['statement', 'argument', 'rate', 'vote_statement', 'rate_argument', 'proposal', 'proposal_argument', 'improvement', 'vote_improvement', 'vote_proposal', 'start_plan', 'plan_comment', 'section_suggestion', 'delegate', 'revoke_delegation']
         if (!view.proposals.length && snap.proposals.length) {
           // proposals are hidden in the Discussion phase of the view; show them anyway
           const full = buildView({ ...snap, topic: { ...snap.topic, status: 'discussion' } }, persona, me, round, rng)
           view.proposals = full.proposals
-          Object.assign(view.refs, Object.fromEntries(Object.entries(full.refs).filter(([k]) => k.startsWith('P'))))
+          Object.assign(view.refs, Object.fromEntries(Object.entries(full.refs).filter(([k]) => /^[PILD]\d/.test(k))))
         }
       }
       if (!topic) view.allowed = []
