@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { PROTECTED_ROUTES, ADMIN_ROUTES } from '@/lib/config/routes'
+import { PROTECTED_ROUTES, ADMIN_ROUTES } from './lib/config/routes'
 
 const PLATFORM_EXEMPT = ['/auth', '/platform-select', '/api', '/_next']
 
