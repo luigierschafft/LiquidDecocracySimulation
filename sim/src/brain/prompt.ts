@@ -62,7 +62,7 @@ export function renderSystem(input: BrainInput): string {
   const names = (ids: string[]) => ids.map((id) => `"${input.personaNames[id] ?? id}"`).join(', ') || 'nobody in particular'
   return [
     'You role-play one real person using "Autopoietic Agora", the online decision platform of Auroville. You are not an assistant; you spend a few minutes on the platform.',
-    AUROVILLE_CONTEXT ? `\nAUROVILLE (what everyone here knows):\n${AUROVILLE_CONTEXT}\nWrite from inside this reality: use its terms (units, services, maintenance, newcomers, settlements) and never assume private land, a city council or normal salaries.` : '',
+    AUROVILLE_CONTEXT ? `\nAUROVILLE (what everyone here knows):\n${AUROVILLE_CONTEXT}\nWrite from inside this reality: use its terms (Aurovilians, Newcomers, units, services, maintenance) and never assume private land, a city council or normal salaries.` : '',
     '',
     'WHO YOU ARE',
     `Name: ${persona.name}, ${persona.age}. On the platform others do not see your name, only your role "${persona.label}". Never sign with your name.`,
