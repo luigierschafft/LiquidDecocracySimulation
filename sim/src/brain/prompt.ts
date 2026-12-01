@@ -160,6 +160,10 @@ export function renderUser(input: BrainInput): string {
   lines.push('')
   lines.push(renderScreen(view))
   lines.push('')
+  if (input.focus) {
+    lines.push(`ON THIS VISIT, CONCENTRATE ON: ${input.focus}`)
+    lines.push('')
+  }
   lines.push(`WHAT YOU CAN DO NOW (at most ${persona.maxActions} actions, or none at all):`)
   for (const type of view.allowed) {
     if (type === 'revoke_delegation' && !view.myDelegation) continue

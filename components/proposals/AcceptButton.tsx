@@ -39,7 +39,7 @@ export function AcceptButton({ issueId, initiativeId, isAlreadyAccepted }: Props
     <button
       onClick={handleAccept}
       disabled={loading}
-      className="flex items-center gap-1.5 text-xs font-medium text-auro-green border border-auro-green/40 hover:bg-green-50 px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-50"
+      className="flex items-center gap-1.5 text-xs font-medium text-auro-green border border-auro-green/40 hover:bg-forest-50 px-2.5 py-1.5 rounded-lg transition-colors disabled:opacity-50"
     >
       <CheckCircle2 className="w-3.5 h-3.5" />
       {loading ? 'Accepting…' : 'Accept this proposal'}

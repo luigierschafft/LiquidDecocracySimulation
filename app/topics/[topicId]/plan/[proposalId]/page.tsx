@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { ProjectHeader } from '@/components/execution/ProjectHeader'
 import { TaskBoard } from '@/components/execution/TaskBoard'
 import { TeamList } from '@/components/execution/TeamList'
@@ -16,7 +16,7 @@ export default async function ProposalPlanPage({ params }: { params: { topicId: 
   const supabase = createClient()
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await getUser()
 
   // Fetch the proposal text to show context
   const { data: proposal } = await supabase

@@ -228,7 +228,7 @@ export function MergeProposalsModal({ issueId, initiatives, userId }: Props) {
           {/* Step 3: Done */}
           {step === 'done' && (
             <div className="text-center py-6 space-y-3">
-              <div className="w-12 h-12 rounded-full bg-green-100 text-auro-green flex items-center justify-center mx-auto">
+              <div className="w-12 h-12 rounded-full bg-forest-100 text-auro-green flex items-center justify-center mx-auto">
                 <Check className="w-6 h-6" />
               </div>
               <p className="font-semibold">Merged proposal published!</p>

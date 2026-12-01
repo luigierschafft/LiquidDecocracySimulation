@@ -11,7 +11,7 @@ interface Props {
 export function StatementList({ statements, userId, topicId }: Props) {
   if (statements.length === 0) {
     return (
-      <div className="text-center py-12 text-gray-400">
+      <div className="text-center py-12 text-gray-500">
         <p className="text-sm">No statements yet. Be the first!</p>
       </div>
     )

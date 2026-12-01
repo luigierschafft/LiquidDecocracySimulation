@@ -57,7 +57,7 @@ export function PositionPaperModal({ proposalId, voteValue, onDone }: Props) {
             What are for you the most important pro arguments?
           </label>
           <textarea
-            className="w-full border border-gray-200 rounded-lg p-3 text-sm text-gray-700 resize-none focus:outline-none focus:ring-2 focus:ring-green-300"
+            className="w-full border border-gray-200 rounded-lg p-3 text-sm text-gray-700 resize-none focus:outline-none focus:ring-2 focus:ring-forest-300"
             rows={3}
             placeholder="Key pro arguments…"
             value={proArguments}

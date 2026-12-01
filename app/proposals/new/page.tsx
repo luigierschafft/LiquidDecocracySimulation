@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { getAppSetting } from '@/lib/data/settings'
 import { NewProposalForm } from './NewProposalForm'
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function NewProposalPage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   if (!user) redirect('/auth/login')
 
   const topicCreation = await getAppSetting('topic_creation') ?? 'all_members'

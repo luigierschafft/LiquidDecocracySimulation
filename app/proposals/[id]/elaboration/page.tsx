@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { notFound, redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import type { Elaboration, ElaborationSection, ElaborationComment, ElaborationEditor, Member } from '@/lib/types'

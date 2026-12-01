@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { UserActions } from '@/components/admin/UserActions'
 import { getEffectiveModules } from '@/lib/modules'
 
@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminUsersPage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
 
   const [membersResult, modules] = await Promise.all([
     supabase.from('member').select('*').order('created_at', { ascending: false }),

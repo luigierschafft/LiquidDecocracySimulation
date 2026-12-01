@@ -8,7 +8,7 @@ import { ChevronDown, ChevronRight, Plus } from 'lucide-react'
 
 
 const TYPE_STYLES: Record<string, { label: string; color: string }> = {
-  pro: { label: 'PRO', color: 'bg-green-100 text-green-700' },
+  pro: { label: 'PRO', color: 'bg-forest-100 text-forest-700' },
   contra: { label: 'CONTRA', color: 'bg-red-100 text-red-700' },
   question: { label: 'QUESTION', color: 'bg-blue-100 text-blue-700' },
   statement: { label: 'STATEMENT', color: 'bg-gray-100 text-gray-600' },
@@ -58,10 +58,10 @@ function NodeItem({ node, userId, depth = 0, onAdded }: NodeProps) {
           </span>
           <div className="flex-1 min-w-0">
             <p className="text-sm text-gray-800">{node.text}</p>
-            <span className="text-xs text-gray-400">{authorName}</span>
+            <span className="text-xs text-gray-500">{authorName}</span>
           </div>
           {children.length > 0 && (
-            <button onClick={() => setOpen(!open)} className="text-gray-400 hover:text-gray-600 shrink-0">
+            <button onClick={() => setOpen(!open)} className="text-gray-500 hover:text-gray-600 shrink-0">
               {open ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
             </button>
           )}
@@ -76,7 +76,7 @@ function NodeItem({ node, userId, depth = 0, onAdded }: NodeProps) {
                 className={`text-xs px-2 py-0.5 rounded transition-colors ${
                   replyType === t
                     ? `${TYPE_STYLES[t].color} font-bold`
-                    : 'text-gray-400 hover:text-gray-600'
+                    : 'text-gray-500 hover:text-gray-600'
                 }`}
               >
                 + {TYPE_STYLES[t].label}
@@ -92,12 +92,12 @@ function NodeItem({ node, userId, depth = 0, onAdded }: NodeProps) {
               onChange={(e) => setReplyText(e.target.value)}
               placeholder={`Add ${TYPE_STYLES[replyType].label}…`}
               rows={2}
-              className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-terra-500"
             />
             <button
               onClick={submitReply}
               disabled={loading || !replyText.trim()}
-              className="self-end bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
+              className="self-end bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -160,7 +160,7 @@ export function DiscussionNodeView({ statementId, userId, filterType, onCountLoa
 
   if (!loaded) {
     load()
-    return <div className="text-xs text-gray-400 py-2">Loading…</div>
+    return <div className="text-xs text-gray-500 py-2">Loading…</div>
   }
 
   async function handleAdd() {
@@ -186,7 +186,7 @@ export function DiscussionNodeView({ statementId, userId, filterType, onCountLoa
   return (
     <div className="space-y-2">
       {(nodes ?? []).length === 0 && (
-        <p className="text-xs text-gray-400">No {typeStyle.label.toLowerCase()}s yet.</p>
+        <p className="text-xs text-gray-500">No {typeStyle.label.toLowerCase()}s yet.</p>
       )}
       {(nodes ?? []).map((node) => (
         <NodeItem key={node.id} node={node} userId={userId} onAdded={() => { setLoaded(false); load() }} />
@@ -198,12 +198,12 @@ export function DiscussionNodeView({ statementId, userId, filterType, onCountLoa
             onChange={(e) => setAddText(e.target.value)}
             placeholder={`Add ${typeStyle.label.toLowerCase()}…`}
             rows={2}
-            className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-terra-500"
           />
           <button
             onClick={handleAdd}
             disabled={loading || !addText.trim()}
-            className="self-end bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
+            className="self-end bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" />
           </button>

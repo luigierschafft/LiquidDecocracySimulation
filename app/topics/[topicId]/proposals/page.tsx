@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { TopicProposalCard } from '@/components/proposals/TopicProposalCard'
 import { AddTopicProposalForm } from '@/components/proposals/AddTopicProposalForm'
 import { getEffectiveModules } from '@/lib/modules'
@@ -9,7 +9,7 @@ export default async function ProposalsPage({ params }: { params: { topicId: str
   const supabase = createClient()
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await getUser()
 
   const modules = await getEffectiveModules(user?.id)
 
@@ -32,7 +32,7 @@ export default async function ProposalsPage({ params }: { params: { topicId: str
       {user && <AddTopicProposalForm topicId={params.topicId} />}
       <div className="space-y-8">
         {(proposals ?? []).length === 0 && (
-          <div className="text-center py-12 text-gray-400">
+          <div className="text-center py-12 text-gray-500">
             <p className="text-sm">No proposals yet. Submit the first one!</p>
           </div>
         )}

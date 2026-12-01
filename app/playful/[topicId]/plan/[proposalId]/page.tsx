@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ProjectHeader } from '@/components/execution/ProjectHeader'
@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function PlayProposalPlanPage({ params }: { params: { topicId: string; proposalId: string } }) {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
 
   const [{ data: issue }, { data: proposal }, { data: plan }] = await Promise.all([
     supabase.from('issue').select('id, title').eq('id', params.topicId).single(),

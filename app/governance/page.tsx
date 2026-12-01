@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { getAppSetting } from '@/lib/data/settings'
 import { getEffectiveModules } from '@/lib/modules'
 import { notFound } from 'next/navigation'
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function GovernancePage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   const modules = await getEffectiveModules(user?.id)
   if (!modules.governance_rules) notFound()
 

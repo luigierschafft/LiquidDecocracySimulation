@@ -90,7 +90,7 @@ export function RankedVoteForm({ issueId, initiatives, userId, existingVotes }: 
 
         <div className="flex items-center justify-between pt-1">
           {saved && (
-            <span className="flex items-center gap-1.5 text-xs text-green-600 font-medium">
+            <span className="flex items-center gap-1.5 text-xs text-forest-600 font-medium">
               <Check className="w-3.5 h-3.5" />
               Ranking saved
             </span>

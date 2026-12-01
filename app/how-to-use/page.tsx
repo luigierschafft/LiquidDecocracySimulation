@@ -6,8 +6,8 @@ const phases = [
   {
     n: 1,
     label: 'Start a Topic',
-    color: 'bg-violet-100 text-violet-700 border-violet-200',
-    dot: 'bg-violet-400',
+    color: 'bg-terra-100 text-terra-700 border-terra-200',
+    dot: 'bg-terra-400',
     description: 'Any community member can open a topic — a question, a problem, an idea. This is the seed of every decision.',
   },
   {
@@ -34,8 +34,8 @@ const phases = [
   {
     n: 5,
     label: 'Vote',
-    color: 'bg-green-100 text-green-700 border-green-200',
-    dot: 'bg-green-400',
+    color: 'bg-forest-100 text-forest-700 border-forest-200',
+    dot: 'bg-forest-400',
     description: 'Members vote directly — or delegate their vote to someone they trust. Delegation flows through the network automatically.',
   },
   {
@@ -109,7 +109,7 @@ export default function HowToUsePage() {
           <h2 className="text-xl font-semibold text-foreground/80 text-center">The Process</h2>
           <div className="relative">
             {/* Vertical line */}
-            <div className="absolute left-6 top-6 bottom-6 w-0.5 bg-gradient-to-b from-violet-300 via-green-300 to-orange-300 rounded-full" />
+            <div className="absolute left-6 top-6 bottom-6 w-0.5 bg-gradient-to-b from-terra-300 via-forest-300 to-orange-300 rounded-full" />
 
             <div className="space-y-3">
               {phases.map((phase) => (

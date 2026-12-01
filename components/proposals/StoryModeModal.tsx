@@ -32,20 +32,20 @@ function StoryImage({ src, alt, seed }: { src: string; alt: string; seed: number
   return (
     <div className="relative rounded-xl overflow-hidden border border-gray-200 bg-gray-100 min-h-52 flex items-center justify-center">
       {state === 'loading' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-gray-400 px-6 text-center z-10 bg-gray-100">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-gray-500 px-6 text-center z-10 bg-gray-100">
           <div className="relative">
-            <Loader2 className="w-8 h-8 animate-spin text-purple-400" />
+            <Loader2 className="w-8 h-8 animate-spin text-terra-400" />
           </div>
           <p className="text-xs font-medium text-gray-500">AI is rendering the image…</p>
-          <p className="text-xs text-gray-400">This can take up to 60 seconds</p>
+          <p className="text-xs text-gray-500">This can take up to 60 seconds</p>
           <div className="w-32 h-1 bg-gray-200 rounded-full overflow-hidden mt-1">
-            <div className="h-full bg-purple-400 rounded-full animate-[shimmer_2s_ease-in-out_infinite]" style={{ width: '60%', animation: 'pulse 2s ease-in-out infinite' }} />
+            <div className="h-full bg-terra-400 rounded-full animate-[shimmer_2s_ease-in-out_infinite]" style={{ width: '60%', animation: 'pulse 2s ease-in-out infinite' }} />
           </div>
         </div>
       )}
 
       {state === 'error' && (
-        <div className="flex flex-col items-center gap-2 text-gray-400 py-10">
+        <div className="flex flex-col items-center gap-2 text-gray-500 py-10">
           <ImageOff className="w-8 h-8" />
           <p className="text-xs">Image could not be loaded</p>
         </div>
@@ -96,9 +96,9 @@ export function StoryModeModal({ proposalText, topicTitle, onClose }: Props) {
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between rounded-t-2xl z-10">
           <div className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-purple-600" />
+            <BookOpen className="w-5 h-5 text-terra-600" />
             <h2 className="text-base font-semibold text-gray-900">Story Mode</h2>
-            <span className="text-xs text-gray-400 font-normal">— Imagine the future</span>
+            <span className="text-xs text-gray-500 font-normal">— Imagine the future</span>
           </div>
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 transition-colors">
             <X className="w-4 h-4 text-gray-500" />
@@ -109,7 +109,7 @@ export function StoryModeModal({ proposalText, topicTitle, onClose }: Props) {
 
           {/* Proposal preview */}
           <div className="bg-gray-50 rounded-xl px-4 py-3 border border-gray-200">
-            <p className="text-xs text-gray-400 uppercase tracking-wide font-semibold mb-1">Proposal</p>
+            <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold mb-1">Proposal</p>
             <p className="text-sm text-gray-700 leading-relaxed line-clamp-3">{proposalText}</p>
           </div>
 
@@ -117,7 +117,7 @@ export function StoryModeModal({ proposalText, topicTitle, onClose }: Props) {
           {!result && !loading && (
             <button
               onClick={generate}
-              className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:brightness-110 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-terra-600 to-terra-600 hover:brightness-110 text-white font-semibold py-3 rounded-xl transition-all flex items-center justify-center gap-2"
             >
               <BookOpen className="w-4 h-4" />
               Generate story &amp; images
@@ -127,9 +127,9 @@ export function StoryModeModal({ proposalText, topicTitle, onClose }: Props) {
           {/* Loading story */}
           {loading && (
             <div className="flex flex-col items-center gap-3 py-10 text-gray-500">
-              <Loader2 className="w-9 h-9 animate-spin text-purple-500" />
+              <Loader2 className="w-9 h-9 animate-spin text-terra-500" />
               <p className="text-sm font-medium">Writing your story…</p>
-              <p className="text-xs text-gray-400">Takes about 5–10 seconds</p>
+              <p className="text-xs text-gray-500">Takes about 5–10 seconds</p>
             </div>
           )}
 
@@ -150,7 +150,7 @@ export function StoryModeModal({ proposalText, topicTitle, onClose }: Props) {
                 <h3 className="text-sm font-semibold text-gray-700 uppercase tracking-wide flex items-center gap-2">
                   <span className="text-lg">📖</span> A day in the future
                 </h3>
-                <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl border border-purple-100 px-5 py-4">
+                <div className="bg-gradient-to-br from-terra-50 to-terra-50 rounded-xl border border-terra-100 px-5 py-4">
                   {result.story.split('\n').filter(Boolean).map((para, i) => (
                     <p key={i} className="text-sm text-gray-800 leading-relaxed mb-3 last:mb-0">{para}</p>
                   ))}
@@ -184,7 +184,7 @@ export function StoryModeModal({ proposalText, topicTitle, onClose }: Props) {
               {/* Regenerate */}
               <button
                 onClick={generate}
-                className="w-full flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-purple-600 border border-gray-200 hover:border-purple-200 rounded-xl py-2.5 transition-colors"
+                className="w-full flex items-center justify-center gap-2 text-sm text-gray-500 hover:text-terra-600 border border-gray-200 hover:border-terra-200 rounded-xl py-2.5 transition-colors"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 Generate again

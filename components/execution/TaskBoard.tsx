@@ -12,7 +12,7 @@ type Status = ExecutionTask['status']
 const COLUMNS: { status: Status; label: string; color: string }[] = [
   { status: 'todo', label: 'To Do', color: 'border-gray-300' },
   { status: 'in_progress', label: 'In Progress', color: 'border-blue-300' },
-  { status: 'done', label: 'Done', color: 'border-green-300' },
+  { status: 'done', label: 'Done', color: 'border-forest-300' },
 ]
 
 interface Props {
@@ -60,7 +60,7 @@ export function TaskBoard({ tasks, planId, userId }: Props) {
               <div className="flex items-center justify-between">
                 <h3 className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
                   {col.label}
-                  <span className="ml-1.5 text-gray-400 font-normal">({colTasks.length})</span>
+                  <span className="ml-1.5 text-gray-500 font-normal">({colTasks.length})</span>
                 </h3>
               </div>
 
@@ -78,7 +78,7 @@ export function TaskBoard({ tasks, planId, userId }: Props) {
                     value={newTitle}
                     onChange={(e) => setNewTitle(e.target.value)}
                     placeholder="Task title…"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
                     autoFocus
                   />
                   <input
@@ -86,13 +86,13 @@ export function TaskBoard({ tasks, planId, userId }: Props) {
                     value={newDesc}
                     onChange={(e) => setNewDesc(e.target.value)}
                     placeholder="Description (optional)"
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
                   />
                   <div className="flex gap-2">
                     <button
                       onClick={() => handleAddTask(col.status)}
                       disabled={loading || !newTitle.trim()}
-                      className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-medium py-2 rounded-lg transition-colors"
+                      className="flex-1 bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-xs font-medium py-2 rounded-lg transition-colors"
                     >
                       {loading ? 'Saving…' : 'Add'}
                     </button>
@@ -108,7 +108,7 @@ export function TaskBoard({ tasks, planId, userId }: Props) {
                 userId && (
                   <button
                     onClick={() => setAddingIn(col.status)}
-                    className="w-full flex items-center gap-1.5 text-xs text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg px-3 py-2 transition-colors"
+                    className="w-full flex items-center gap-1.5 text-xs text-gray-500 hover:text-terra-600 hover:bg-terra-50 rounded-lg px-3 py-2 transition-colors"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add task

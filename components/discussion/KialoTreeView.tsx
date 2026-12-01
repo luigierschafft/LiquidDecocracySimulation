@@ -64,11 +64,11 @@ function MiniScale({ nodeId, userId }: { nodeId: string; userId: string | null }
           disabled={loading}
           style={{ backgroundColor: interpolateColor(val / 10) }}
           className={`w-3.5 h-3.5 rounded-sm transition-all border flex items-center justify-center ${
-            selected === val ? 'border-purple-700 scale-110' : 'border-transparent hover:border-purple-400'
+            selected === val ? 'border-terra-700 scale-110' : 'border-transparent hover:border-terra-400'
           }`}
         >
           {selected === val && (
-            <span className={`text-[8px] font-bold leading-none ${val >= 6 ? 'text-white' : 'text-purple-900'}`}>{val}</span>
+            <span className={`text-[8px] font-bold leading-none ${val >= 6 ? 'text-white' : 'text-terra-900'}`}>{val}</span>
           )}
         </button>
       ))}
@@ -95,7 +95,7 @@ function KialoCard({ node, userId, onNavigate }: CardProps) {
     <div
       onClick={() => onNavigate(node)}
       className={`rounded-lg border bg-white p-2.5 cursor-pointer hover:shadow-sm active:scale-[0.99] transition-all ${
-        isPro ? 'border-l-4 border-l-green-400 border-gray-100' : 'border-l-4 border-l-red-400 border-gray-100'
+        isPro ? 'border-l-4 border-l-forest-400 border-gray-100' : 'border-l-4 border-l-red-400 border-gray-100'
       }`}
     >
       <p className="text-sm text-gray-800 leading-snug">{node.text}</p>
@@ -105,7 +105,7 @@ function KialoCard({ node, userId, onNavigate }: CardProps) {
       {hasChildren && (
         <div className="flex gap-3 mt-1.5">
           {proCount > 0 && (
-            <span className="text-xs font-medium text-green-600">{proCount} pro →</span>
+            <span className="text-xs font-medium text-forest-600">{proCount} pro →</span>
           )}
           {contraCount > 0 && (
             <span className="text-xs font-medium text-red-500">{contraCount} contra →</span>
@@ -134,13 +134,13 @@ function KialoColumn({ type, nodes, userId, parentId, statementId, onAdded, onNa
   const [loading, setLoading] = useState(false)
 
   const isPro = type === 'pro'
-  const borderColor = isPro ? 'border-green-200' : 'border-red-200'
-  const headerBg = isPro ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'
-  const headerText = isPro ? 'text-green-700' : 'text-red-700'
+  const borderColor = isPro ? 'border-forest-200' : 'border-red-200'
+  const headerBg = isPro ? 'bg-forest-50 border-forest-200' : 'bg-red-50 border-red-200'
+  const headerText = isPro ? 'text-forest-700' : 'text-red-700'
   const addBtnStyle = isPro
-    ? 'border-green-200 text-green-600 hover:border-green-400 hover:bg-green-50'
+    ? 'border-forest-200 text-forest-600 hover:border-forest-400 hover:bg-forest-50'
     : 'border-red-200 text-red-500 hover:border-red-400 hover:bg-red-50'
-  const submitBtnStyle = isPro ? 'bg-green-600 hover:bg-green-700' : 'bg-red-500 hover:bg-red-600'
+  const submitBtnStyle = isPro ? 'bg-forest-600 hover:bg-forest-700' : 'bg-red-500 hover:bg-red-600'
 
   async function handleAdd() {
     if (!text.trim() || !userId) return
@@ -182,7 +182,7 @@ function KialoColumn({ type, nodes, userId, parentId, statementId, onAdded, onNa
         ))}
 
         {nodes.length === 0 && !userId && (
-          <p className="text-xs text-gray-400 py-1">No {isPro ? 'pro' : 'contra'} arguments yet.</p>
+          <p className="text-xs text-gray-500 py-1">No {isPro ? 'pro' : 'contra'} arguments yet.</p>
         )}
 
         {userId && (
@@ -194,7 +194,7 @@ function KialoColumn({ type, nodes, userId, parentId, statementId, onAdded, onNa
                 placeholder={`${isPro ? 'Pro' : 'Contra'} argument…`}
                 rows={2}
                 autoFocus
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-400"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-terra-400"
               />
               <div className="flex gap-2">
                 <button
@@ -311,7 +311,7 @@ export function KialoTreeView({ statementId, statementText, userId, autoFocusNod
     if (path) setFocusStack(path)
   }, [autoFocusNodeId, loaded]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!loaded) return <div className="text-xs text-gray-400 py-2">Loading…</div>
+  if (!loaded) return <div className="text-xs text-gray-500 py-2">Loading…</div>
   const focusedNode = focusStack[focusStack.length - 1] ?? null
   const currentNodes = focusedNode ? (focusedNode.children ?? []) : tree
   const currentParentId = focusedNode ? focusedNode.id : null
@@ -354,7 +354,7 @@ export function KialoTreeView({ statementId, statementText, userId, autoFocusNod
             }`}
           >
             {canGoBack && (
-              <span className="text-xs text-gray-400 font-medium">← back  </span>
+              <span className="text-xs text-gray-500 font-medium">← back  </span>
             )}
             <span className="text-xs text-gray-500 leading-snug line-clamp-2">
               {parentText}
@@ -367,11 +367,11 @@ export function KialoTreeView({ statementId, statementText, userId, autoFocusNod
       {focusedNode && (
         <div className={`rounded-xl p-4 border-l-4 ${
           focusedNode.type === 'pro'
-            ? 'border-l-green-500 bg-green-50 border border-green-200'
+            ? 'border-l-forest-500 bg-forest-50 border border-forest-200'
             : 'border-l-red-500 bg-red-50 border border-red-200'
         }`}>
           <span className={`text-xs font-bold uppercase tracking-wide ${
-            focusedNode.type === 'pro' ? 'text-green-600' : 'text-red-600'
+            focusedNode.type === 'pro' ? 'text-forest-600' : 'text-red-600'
           }`}>
             {focusedNode.type === 'pro' ? '✓ Pro' : '✗ Contra'}
           </span>
@@ -380,7 +380,7 @@ export function KialoTreeView({ statementId, statementText, userId, autoFocusNod
           </p>
           <MiniScale nodeId={focusedNode.id} userId={userId} />
           {currentNodes.length === 0 && (
-            <p className="text-xs text-gray-400 mt-2">No sub-arguments yet.</p>
+            <p className="text-xs text-gray-500 mt-2">No sub-arguments yet.</p>
           )}
         </div>
       )}
@@ -398,7 +398,7 @@ export function KialoTreeView({ statementId, statementText, userId, autoFocusNod
       )}
 
       {tree.length === 0 && !userId && (
-        <p className="text-xs text-gray-400 text-center py-2">No arguments yet.</p>
+        <p className="text-xs text-gray-500 text-center py-2">No arguments yet.</p>
       )}
     </div>
   )

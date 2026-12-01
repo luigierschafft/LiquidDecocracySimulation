@@ -1,7 +1,9 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { MeditationOverlay } from './MeditationOverlay';
+import dynamic from 'next/dynamic';
+// Three.js animation: load only when a meditation is actually shown
+const MeditationOverlay = dynamic(() => import('./MeditationOverlay').then((m) => m.MeditationOverlay), { ssr: false });
 
 const FIFTEEN_MIN = 15 * 60 * 1000;
 const LS_FIRST_DONE = 'med_first_done';

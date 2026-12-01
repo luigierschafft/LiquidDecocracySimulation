@@ -121,8 +121,8 @@ export function NewProposalForm({ platformId }: Props) {
                 onClick={() => setForm((f) => ({ ...f, duration: opt.value }))}
                 className={`px-4 py-1.5 rounded-full text-sm font-medium border transition-colors ${
                   form.duration === opt.value
-                    ? 'bg-purple-600 text-white border-purple-600'
-                    : 'bg-white text-gray-600 border-gray-300 hover:border-purple-400 hover:text-purple-600'
+                    ? 'bg-terra-600 text-white border-terra-600'
+                    : 'bg-white text-gray-600 border-gray-300 hover:border-terra-400 hover:text-terra-600'
                 }`}
               >
                 {opt.label}

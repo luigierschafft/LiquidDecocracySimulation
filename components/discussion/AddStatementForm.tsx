@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/browser'
 import { Plus, Link as LinkIcon } from 'lucide-react'
 import { useMeditation } from '@/components/meditation/MeditationProvider'
-import { TurtleAnimation } from '@/components/ui/TurtleAnimation'
+import dynamic from 'next/dynamic'
+const TurtleAnimation = dynamic(() => import('@/components/ui/TurtleAnimation').then((m) => m.TurtleAnimation), { ssr: false })
 
 interface ExistingStatement {
   id: string
@@ -190,7 +191,7 @@ export function AddStatementForm({ topicId, duplicateDetectionEnabled = false, h
             <div className="flex flex-col gap-2">
               <button
                 onClick={handleScrollToExisting}
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+                className="w-full bg-terra-600 hover:bg-terra-700 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
               >
                 Yes, scroll to it
               </button>
@@ -230,11 +231,11 @@ export function AddStatementForm({ topicId, duplicateDetectionEnabled = false, h
                 onChange={(e) => setText(e.target.value.slice(0, 200))}
                 placeholder="Your statement (max. 200 characters)..."
                 rows={2}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500 pr-12"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-terra-500 pr-12"
               />
               <span
                 className={`absolute bottom-2 right-3 text-xs font-mono ${
-                  remaining <= 10 ? 'text-red-500' : 'text-gray-400'
+                  remaining <= 10 ? 'text-red-500' : 'text-gray-500'
                 }`}
               >
                 {remaining}
@@ -248,7 +249,7 @@ export function AddStatementForm({ topicId, duplicateDetectionEnabled = false, h
               value={sourceUrl}
               onChange={(e) => setSourceUrl(e.target.value)}
               placeholder="https://source.org/link"
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
             />
           )}
 
@@ -258,7 +259,7 @@ export function AddStatementForm({ topicId, duplicateDetectionEnabled = false, h
             <button
               type="submit"
               disabled={loading || checkingDuplicate || !text.trim()}
-              className="flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+              className="flex items-center gap-1.5 bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
             >
               <Plus className="w-4 h-4" />
               {loading ? 'Saving…' : 'Add Statement'}
@@ -266,13 +267,13 @@ export function AddStatementForm({ topicId, duplicateDetectionEnabled = false, h
             <button
               type="button"
               onClick={() => setShowUrl(!showUrl)}
-              className="flex items-center gap-1 text-xs text-gray-500 hover:text-purple-600 transition-colors"
+              className="flex items-center gap-1 text-xs text-gray-500 hover:text-terra-600 transition-colors"
             >
               <LinkIcon className="w-3.5 h-3.5" />
               {showUrl ? 'Remove source' : 'Add source'}
             </button>
             {checkingDuplicate && (
-              <span className="text-xs text-gray-400 italic">Checking for similar statements…</span>
+              <span className="text-xs text-gray-500 italic">Checking for similar statements…</span>
             )}
           </div>
         </form>

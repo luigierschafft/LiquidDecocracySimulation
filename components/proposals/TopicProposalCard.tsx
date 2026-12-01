@@ -15,7 +15,7 @@ import { useMeditation } from '@/components/meditation/MeditationProvider'
 type VoteValue = ProposalVote['vote']
 
 const VOTE_COLORS: Record<VoteValue, string> = {
-  approve: 'bg-green-500',
+  approve: 'bg-forest-500',
   abstain: 'bg-gray-400',
   disapprove: 'bg-orange-400',
   strong_disapproval: 'bg-red-600',
@@ -119,7 +119,7 @@ export function TopicProposalCard({ proposal, userId, nextProposal, topicId, imp
             {userId ? (
               <ProposalVoteButtons proposalId={proposal.id} userId={userId} votes={votes} impactLevelEnabled={impactLevelEnabled} />
             ) : (
-              <p className="text-xs text-gray-400">Log in to vote.</p>
+              <p className="text-xs text-gray-500">Log in to vote.</p>
             )}
           </div>
 
@@ -127,15 +127,15 @@ export function TopicProposalCard({ proposal, userId, nextProposal, topicId, imp
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <h4 className="text-xs font-semibold text-green-700 uppercase tracking-wide flex items-center gap-1 mb-2">
+                <h4 className="text-xs font-semibold text-forest-700 uppercase tracking-wide flex items-center gap-1 mb-2">
                   <ThumbsUp className="w-3.5 h-3.5" /> Pro
                 </h4>
                 {proArgs.length === 0 ? (
-                  <p className="text-xs text-gray-400">No pro arguments.</p>
+                  <p className="text-xs text-gray-500">No pro arguments.</p>
                 ) : (
                   <div className="space-y-1.5">
                     {proArgs.map((arg) => (
-                      <div key={arg.id} className="bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                      <div key={arg.id} className="bg-forest-50 border border-forest-200 rounded-lg px-3 py-2">
                         <p className="text-xs text-gray-800">{arg.text}</p>
                       </div>
                     ))}
@@ -148,7 +148,7 @@ export function TopicProposalCard({ proposal, userId, nextProposal, topicId, imp
                   <ThumbsDown className="w-3.5 h-3.5" /> Contra
                 </h4>
                 {contraArgs.length === 0 ? (
-                  <p className="text-xs text-gray-400">No contra arguments.</p>
+                  <p className="text-xs text-gray-500">No contra arguments.</p>
                 ) : (
                   <div className="space-y-1.5">
                     {contraArgs.map((arg) => (
@@ -168,7 +168,7 @@ export function TopicProposalCard({ proposal, userId, nextProposal, topicId, imp
                     onClick={() => setAddArgType(addArgType === 'pro' ? null : 'pro')}
                     className={`text-xs px-3 py-1.5 rounded-lg border font-medium transition-colors ${
                       addArgType === 'pro'
-                        ? 'bg-green-100 text-green-700 border-green-300'
+                        ? 'bg-forest-100 text-forest-700 border-forest-300'
                         : 'border-gray-200 text-gray-500 hover:bg-gray-50'
                     }`}
                   >
@@ -192,12 +192,12 @@ export function TopicProposalCard({ proposal, userId, nextProposal, topicId, imp
                       onChange={(e) => setArgText(e.target.value)}
                       placeholder={`Add ${addArgType === 'pro' ? 'pro' : 'contra'} argument…`}
                       rows={2}
-                      className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+                      className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-terra-500"
                     />
                     <button
                       onClick={handleAddArg}
                       disabled={argLoading || !argText.trim()}
-                      className="self-end bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
+                      className="self-end bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -228,7 +228,7 @@ export function TopicProposalCard({ proposal, userId, nextProposal, topicId, imp
         </Link>
         <button
           onClick={() => setShowStoryMode(true)}
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-lg border border-purple-200 text-purple-600 hover:bg-purple-50 transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-lg border border-terra-200 text-terra-600 hover:bg-terra-50 transition-colors"
         >
           <BookOpen className="w-4 h-4" />
           Story Mode

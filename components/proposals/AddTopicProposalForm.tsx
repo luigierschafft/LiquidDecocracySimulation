@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/browser'
 import { Plus } from 'lucide-react'
 import { useMeditation } from '@/components/meditation/MeditationProvider'
-import { CelebrationAnimation } from '@/components/ui/CelebrationAnimation'
+import dynamic from 'next/dynamic'
+const CelebrationAnimation = dynamic(() => import('@/components/ui/CelebrationAnimation').then((m) => m.CelebrationAnimation), { ssr: false })
 
 interface Props {
   topicId: string
@@ -69,13 +70,13 @@ export function AddTopicProposalForm({ topicId }: Props) {
           onChange={(e) => setText(e.target.value)}
           placeholder="Describe your concrete proposal…"
           rows={4}
-          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+          className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-terra-500"
         />
         {error && <p className="text-xs text-red-500">{error}</p>}
         <button
           type="submit"
           disabled={loading || !text.trim()}
-          className="flex items-center gap-1.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
+          className="flex items-center gap-1.5 bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
         >
           <Plus className="w-4 h-4" />
           {loading ? 'Saving…' : 'Submit Proposal'}

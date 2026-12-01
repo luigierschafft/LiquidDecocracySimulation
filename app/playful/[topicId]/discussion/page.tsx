@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { StatementList } from '@/components/discussion/StatementList'
@@ -23,7 +23,7 @@ function getTimelineInfo(issue: any) {
 
 export default async function PlayfulDiscussionPage({ params }: { params: { topicId: string } }) {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   const modules = await getEffectiveModules(user?.id)
 
   const { data: issue } = await supabase

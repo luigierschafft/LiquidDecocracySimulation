@@ -93,7 +93,7 @@ export function AurovilleTextBanner({ enabled }: Props) {
           aria-label="Auroville founding text"
           className={[
             'fixed bottom-0 left-0 right-0 z-40',
-            'bg-amber-50 border-t-2 border-amber-200',
+            'bg-stone-50 border-t-2 border-stone-200',
             'shadow-[0_-4px_24px_rgba(0,0,0,0.08)]',
             'transition-transform duration-500 ease-out',
             visible ? 'translate-y-0' : 'translate-y-full',
@@ -103,11 +103,11 @@ export function AurovilleTextBanner({ enabled }: Props) {
             {/* Header row */}
             <div className="flex items-start justify-between gap-4 mb-4">
               <div>
-                <h2 className="font-serif text-lg font-semibold text-amber-800 leading-snug">
+                <h2 className="font-serif text-lg font-semibold text-terra-800 leading-snug">
                   {text.title}
                 </h2>
                 {text.author && (
-                  <p className="text-xs text-amber-600 mt-0.5 font-medium tracking-wide">
+                  <p className="text-xs text-terra-600 mt-0.5 font-medium tracking-wide">
                     {text.author}
                   </p>
                 )}
@@ -115,7 +115,7 @@ export function AurovilleTextBanner({ enabled }: Props) {
               <button
                 onClick={() => setDismissed(true)}
                 aria-label="Dismiss banner"
-                className="flex-shrink-0 mt-0.5 rounded-full p-1.5 text-amber-600 hover:bg-amber-100 hover:text-amber-800 transition-colors"
+                className="flex-shrink-0 mt-0.5 rounded-full p-1.5 text-terra-600 hover:bg-stone-100 hover:text-terra-800 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -126,7 +126,7 @@ export function AurovilleTextBanner({ enabled }: Props) {
               <ol className="space-y-3 list-none pl-0">
                 {text.bullets.map((point, i) => (
                   <li key={i} className="flex gap-3">
-                    <span className="flex-shrink-0 font-serif text-amber-400 font-semibold text-base leading-relaxed select-none">
+                    <span className="flex-shrink-0 font-serif text-terra-400 font-semibold text-base leading-relaxed select-none">
                       {i + 1}.
                     </span>
                     <p className="text-sm text-gray-700 leading-relaxed">{point}</p>
@@ -140,7 +140,7 @@ export function AurovilleTextBanner({ enabled }: Props) {
             )}
 
             {/* Footer flourish */}
-            <p className="mt-4 text-xs text-amber-400 text-right tracking-widest uppercase select-none">
+            <p className="mt-4 text-xs text-terra-400 text-right tracking-widest uppercase select-none">
               Auroville &middot; 1968
             </p>
           </div>

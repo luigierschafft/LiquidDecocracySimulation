@@ -35,7 +35,7 @@ function formatInline(text: string): string {
 }
 
 function RenderedContent({ text }: { text: string }) {
-  if (!text) return <p className="text-sm text-gray-400 italic">Noch kein Inhalt &mdash; klicke Bearbeiten um anzufangen.</p>
+  if (!text) return <p className="text-sm text-gray-500 italic">Noch kein Inhalt &mdash; klicke Bearbeiten um anzufangen.</p>
   return (
     <div className="prose prose-sm max-w-none text-gray-800">
       {text.split('\n').map((line, i) => {
@@ -44,7 +44,7 @@ function RenderedContent({ text }: { text: string }) {
         if (line.startsWith('# ')) return <h2 key={i} className="text-base font-bold text-gray-900 mt-4 mb-1">{line.slice(2)}</h2>
         if (line.startsWith('- ') || line.startsWith('* ')) return (
           <div key={i} className="flex gap-2 text-sm leading-relaxed">
-            <span className="text-purple-400 shrink-0">•</span>
+            <span className="text-terra-400 shrink-0">•</span>
             <span dangerouslySetInnerHTML={{ __html: formatInline(line.slice(2)) }} />
           </div>
         )
@@ -56,7 +56,7 @@ function RenderedContent({ text }: { text: string }) {
 }
 
 function PreviewText({ text }: { text: string }) {
-  if (!text) return <span className="text-gray-400 italic text-xs">Kein Inhalt — klicken zum Aufklappen</span>
+  if (!text) return <span className="text-gray-500 italic text-xs">Kein Inhalt — klicken zum Aufklappen</span>
   // Strip markdown symbols for preview
   const plain = text
     .replace(/#{1,3} /g, '')
@@ -197,8 +197,8 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
         className="w-full flex items-center gap-3 px-5 py-3.5 hover:bg-gray-50 transition-colors text-left"
       >
         {expanded
-          ? <ChevronDown className="w-4 h-4 text-purple-500 shrink-0" />
-          : <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+          ? <ChevronDown className="w-4 h-4 text-terra-500 shrink-0" />
+          : <ChevronRight className="w-4 h-4 text-gray-500 shrink-0" />
         }
         <h3 className="text-sm font-semibold text-gray-700 shrink-0 w-40">{section.title}</h3>
         {!expanded && (
@@ -215,14 +215,14 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
                   <div
                     key={o.user_id}
                     title={name}
-                    className="w-5 h-5 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center"
+                    className="w-5 h-5 rounded-full bg-terra-100 text-terra-700 text-xs font-bold flex items-center justify-center"
                   >
                     {name[0]?.toUpperCase()}
                   </div>
                 )
               })}
               {owners.length > 3 && (
-                <div className="w-5 h-5 rounded-full bg-purple-100 text-purple-500 text-xs font-bold flex items-center justify-center">
+                <div className="w-5 h-5 rounded-full bg-terra-100 text-terra-500 text-xs font-bold flex items-center justify-center">
                   +{owners.length - 3}
                 </div>
               )}
@@ -245,7 +245,7 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
                 rows={12}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-terra-500"
                 placeholder="Inhalt eingeben. Markdown wird unterstützt (# Überschrift, **fett**, - Liste)."
                 autoFocus
               />
@@ -255,7 +255,7 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   placeholder="Begründung für diese Änderung (optional)…"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
                 />
               )}
               <div className="flex gap-2 justify-end">
@@ -269,7 +269,7 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
                   <button
                     onClick={handleDirectSave}
                     disabled={saving || editText === section.content}
-                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 transition-colors"
+                    className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-terra-600 text-white hover:bg-terra-700 disabled:opacity-50 transition-colors"
                   >
                     <Check className="w-3.5 h-3.5" /> {saving ? 'Saving…' : 'Save'}
                   </button>
@@ -290,7 +290,7 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
               {(effectiveIsLead || isMember) && userId && (
                 <button
                   onClick={() => { setEditing(true); setEditText(section.content) }}
-                  className="mt-3 flex items-center gap-1.5 text-xs text-purple-600 hover:text-purple-700 font-medium"
+                  className="mt-3 flex items-center gap-1.5 text-xs text-terra-600 hover:text-terra-700 font-medium"
                 >
                   <Edit3 className="w-3.5 h-3.5" />
                   {effectiveIsLead ? 'Edit' : 'Suggest Edit'}
@@ -299,12 +299,12 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
               {sectionOwnershipEnabled && userId && section.id && (isMember || isLead) && (
                 <div className="mt-3">
                   {isOwner ? (
-                    <div className="flex items-center gap-2 text-xs text-purple-700">
+                    <div className="flex items-center gap-2 text-xs text-terra-700">
                       <span className="font-medium">You are responsible ✓</span>
                       <button
                         onClick={handleClaimOwnership}
                         disabled={claiming}
-                        className="text-gray-400 hover:text-gray-600 underline disabled:opacity-50"
+                        className="text-gray-500 hover:text-gray-600 underline disabled:opacity-50"
                       >
                         Withdraw
                       </button>
@@ -313,7 +313,7 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
                     <button
                       onClick={handleClaimOwnership}
                       disabled={claiming}
-                      className="flex items-center gap-1.5 text-xs border border-purple-200 text-purple-600 px-3 py-1.5 rounded-lg hover:bg-purple-50 transition-colors disabled:opacity-50"
+                      className="flex items-center gap-1.5 text-xs border border-terra-200 text-terra-600 px-3 py-1.5 rounded-lg hover:bg-terra-50 transition-colors disabled:opacity-50"
                     >
                       🙋 {claiming ? '…' : "I'll take care of this"}
                     </button>
@@ -334,7 +334,7 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
                     <button
                       onClick={() => fileRef.current?.click()}
                       disabled={uploading}
-                      className="flex items-center gap-1 text-xs text-purple-600 hover:text-purple-700 font-medium disabled:opacity-50"
+                      className="flex items-center gap-1 text-xs text-terra-600 hover:text-terra-700 font-medium disabled:opacity-50"
                     >
                       <ImagePlus className="w-3.5 h-3.5" />
                       {uploading ? 'Uploading…' : 'Add Photo'}
@@ -370,12 +370,12 @@ export function SectionEditor({ section, isLead, isMember, userId, owners: initi
                 <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
                 <p className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
                   Verbesserungsvorschläge
-                  {improvements.length > 0 && <span className="ml-1.5 font-normal text-gray-400">({improvements.length})</span>}
+                  {improvements.length > 0 && <span className="ml-1.5 font-normal text-gray-500">({improvements.length})</span>}
                 </p>
               </div>
 
               {improvements.length === 0 && (
-                <p className="text-xs text-gray-400 italic">Noch keine Vorschläge.</p>
+                <p className="text-xs text-gray-500 italic">Noch keine Vorschläge.</p>
               )}
 
               <div className="space-y-2">

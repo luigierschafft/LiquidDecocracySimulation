@@ -41,7 +41,7 @@ export function GenerateDraftButton({ planId, issueId }: Props) {
       <button
         onClick={handleGenerate}
         disabled={loading}
-        className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-purple-500 to-indigo-500 text-white hover:from-purple-600 hover:to-indigo-600 disabled:opacity-50 transition-all font-medium shadow-sm"
+        className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-gradient-to-r from-terra-500 to-terra-500 text-white hover:from-terra-600 hover:to-terra-600 disabled:opacity-50 transition-all font-medium shadow-sm"
       >
         <Sparkles className="w-3.5 h-3.5" />
         {loading ? 'Generating…' : 'AI Draft from Discussion'}

@@ -193,11 +193,11 @@ export default async function AnalysisPage({ params }: { params: { topicId: stri
 
                       {g.distinctHigh.length > 0 && (
                         <div>
-                          <p className="text-xs font-semibold text-green-600 mb-1">Rates higher than average</p>
+                          <p className="text-xs font-semibold text-forest-600 mb-1">Rates higher than average</p>
                           <ul className="space-y-1">
                             {g.distinctHigh.map((s, i) => (
                               <li key={i} className="text-xs text-gray-700 leading-snug">
-                                <span className="text-green-500 mr-1">+{(s.groupAvg - s.overallAvg).toFixed(1)}</span>
+                                <span className="text-forest-500 mr-1">+{(s.groupAvg - s.overallAvg).toFixed(1)}</span>
                                 {s.text}
                               </li>
                             ))}

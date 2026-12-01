@@ -45,31 +45,31 @@ export function ExecutionComments({ planId, userId, comments: initial }: Props) 
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
       <div className="flex items-center gap-2 mb-4">
-        <MessageCircle className="w-4 h-4 text-purple-600" />
+        <MessageCircle className="w-4 h-4 text-terra-600" />
         <h3 className="text-sm font-semibold text-gray-700">
           Comments
           {comments.length > 0 && (
-            <span className="ml-2 text-xs font-normal text-gray-400">{comments.length}</span>
+            <span className="ml-2 text-xs font-normal text-gray-500">{comments.length}</span>
           )}
         </h3>
       </div>
 
       <div className="space-y-4">
         {comments.length === 0 && (
-          <p className="text-sm text-gray-400 italic">No comments yet. Be the first to add one.</p>
+          <p className="text-sm text-gray-500 italic">No comments yet. Be the first to add one.</p>
         )}
 
         {comments.map((c) => {
           const name = c.author?.display_name || c.author?.email || 'Anonymous'
           return (
             <div key={c.id} className="flex gap-3">
-              <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-xs font-bold flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-full bg-terra-100 text-terra-700 text-xs font-bold flex items-center justify-center shrink-0">
                 {name[0]?.toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-baseline gap-2 mb-0.5">
                   <span className="text-xs font-medium text-gray-700">{name}</span>
-                  <span className="text-xs text-gray-400">{formatDate(c.created_at)}</span>
+                  <span className="text-xs text-gray-500">{formatDate(c.created_at)}</span>
                 </div>
                 <p className="text-sm text-gray-800 leading-relaxed">{c.text}</p>
               </div>
@@ -86,18 +86,18 @@ export function ExecutionComments({ planId, userId, comments: initial }: Props) 
                 onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit() }}
                 placeholder="Kommentar schreiben… (Ctrl+Enter zum Senden)"
                 rows={2}
-                className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-terra-500"
               />
               <button
                 onClick={submit}
                 disabled={loading || !text.trim()}
-                className="self-end bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
+                className="self-end bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
               >
                 <Send className="w-4 h-4" />
               </button>
             </>
           ) : (
-            <p className="text-sm text-gray-400 italic">Please log in to write a comment.</p>
+            <p className="text-sm text-gray-500 italic">Please log in to write a comment.</p>
           )}
         </div>
       </div>

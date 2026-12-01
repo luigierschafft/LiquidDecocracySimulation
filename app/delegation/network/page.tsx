@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { DelegationNetwork } from '@/components/delegation/DelegationNetwork'
 import { DelegationGraph } from '@/components/delegation/DelegationGraph'
 import { DelegationPathView } from '@/components/delegation/DelegationPathView'
@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function DelegationNetworkPage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
 
   const modules = await getEffectiveModules(user?.id)
   if (!modules.delegation_network) notFound()

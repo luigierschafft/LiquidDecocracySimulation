@@ -1,7 +1,7 @@
 import type { OpinionIntent } from '@/lib/types'
 
 const INTENT_CONFIG: Record<OpinionIntent, { label: string; color: string }> = {
-  support:  { label: 'Support',  color: 'bg-green-100 text-green-700' },
+  support:  { label: 'Support',  color: 'bg-forest-100 text-forest-700' },
   concern:  { label: 'Concern',  color: 'bg-amber-100 text-amber-700' },
   question: { label: 'Question', color: 'bg-blue-100 text-blue-700' },
   info:     { label: 'Info',     color: 'bg-sand text-foreground/60' },

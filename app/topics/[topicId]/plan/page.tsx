@@ -15,7 +15,7 @@ export default async function PlanPage({ params }: { params: { topicId: string }
   return (
     <div className="space-y-4">
       {(proposals ?? []).length === 0 && (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-gray-500">
           <p className="text-sm">No proposals yet. Go to Proposals to add one first.</p>
         </div>
       )}

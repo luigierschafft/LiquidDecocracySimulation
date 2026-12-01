@@ -96,7 +96,7 @@ export function PlatformAdminClient({ platforms, memberships }: Props) {
 
   const statusBadge = (status: string) => {
     const cls =
-      status === 'approved' ? 'bg-green-100 text-green-700' :
+      status === 'approved' ? 'bg-forest-100 text-forest-700' :
       status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
       'bg-red-100 text-red-700'
     return <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${cls}`}>{status}</span>
@@ -136,7 +136,7 @@ export function PlatformAdminClient({ platforms, memberships }: Props) {
           </button>
         </form>
         {inviteMsg && (
-          <p className={`text-sm ${inviteMsg.includes('success') ? 'text-green-600' : 'text-red-600'}`}>
+          <p className={`text-sm ${inviteMsg.includes('success') ? 'text-forest-600' : 'text-red-600'}`}>
             {inviteMsg}
           </p>
         )}
@@ -192,7 +192,7 @@ export function PlatformAdminClient({ platforms, memberships }: Props) {
                             <button
                               onClick={() => updateStatus(m.id, 'approved')}
                               disabled={!!loading}
-                              className="text-xs px-2 py-1 rounded bg-green-100 text-green-700 hover:bg-green-200 disabled:opacity-50"
+                              className="text-xs px-2 py-1 rounded bg-forest-100 text-forest-700 hover:bg-forest-200 disabled:opacity-50"
                             >
                               Approve
                             </button>
