@@ -151,7 +151,7 @@ export function buildView(
         ...allArgs.filter((n) => n.parentId && allArgs.find((p) => p.id === n.parentId)?.authorId === me),
         ...allArgs,
       ].filter((n, idx, arr) => arr.findIndex((x) => x.id === n.id) === idx)
-      const shownArgs = sortedArgs.slice(0, 3).map((n) => {
+      const shownArgs = sortedArgs.slice(0, 2).map((n) => {
         const aref = `A${++argCounter}`
         refs[aref] = { kind: 'argument', id: n.id, statementId: s.id }
         return {
@@ -220,7 +220,7 @@ export function buildView(
       posts: postsBy(m.id),
     }))
     .sort((a, b) => Number(b.trusted) - Number(a.trusted) || b.posts - a.posts)
-    .slice(0, 15)
+    .slice(0, 8)
 
   const members: ViewMember[] = others.map(({ m, trusted, distrusted, posts }, i) => {
     const ref = `M${i + 1}`

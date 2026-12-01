@@ -1,6 +1,13 @@
 import { ARGUMENT_MAX, PROPOSAL_MAX, STATEMENT_MAX, TOPIC_DESCRIPTION_MAX, TOPIC_TITLE_MAX, type ActionType, type IssueStatus, type Persona } from '../types'
 import type { BrainInput } from './types'
 import type { PersonaView } from '../view'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { SIM_DIR } from '../env'
+
+// Shared Auroville background every persona knows (sim/context/auroville.md)
+const CONTEXT_FILE = path.join(SIM_DIR, 'context', 'auroville.md')
+const AUROVILLE_CONTEXT = existsSync(CONTEXT_FILE) ? readFileSync(CONTEXT_FILE, 'utf8').trim() : ''
 
 const BEHAVIOR_HINT: Record<Persona['behavior'], string> = {
   normal: '',
@@ -22,17 +29,17 @@ const PHASE_HINT: Record<IssueStatus, string> = {
 }
 
 const ACTION_HELP: Record<ActionType, string> = {
-  statement: `{"type":"statement","text":"<new short statement, max ${STATEMENT_MAX} characters>"}`,
-  argument: `{"type":"argument","target":"S1 or A1","stance":"pro|contra|question","text":"<max ${ARGUMENT_MAX} characters>"}`,
-  rate: `{"type":"rate","target":"S1","value":<0-10, how important this statement is to you>}`,
+  statement: `{"type":"statement","text":"<max ${STATEMENT_MAX} chars>"}`,
+  argument: `{"type":"argument","target":"S1|A1","stance":"pro|contra|question","text":"<max ${ARGUMENT_MAX}>"}`,
+  rate: `{"type":"rate","target":"S1","value":<0-10 importance>}`,
   vote_statement: `{"type":"vote_statement","target":"S1","vote":"agree|pass|disagree"}`,
-  proposal: `{"type":"proposal","text":"<a concrete proposal, max ${PROPOSAL_MAX} characters>"}`,
-  proposal_argument: `{"type":"proposal_argument","target":"P1","stance":"pro|contra","text":"<max ${ARGUMENT_MAX} characters>"}`,
-  improvement: `{"type":"improvement","target":"P1","text":"<suggested change to the proposal>"}`,
+  proposal: `{"type":"proposal","text":"<concrete, max ${PROPOSAL_MAX}>"}`,
+  proposal_argument: `{"type":"proposal_argument","target":"P1","stance":"pro|contra","text":"<max ${ARGUMENT_MAX}>"}`,
+  improvement: `{"type":"improvement","target":"P1","text":"<suggested change>"}`,
   vote_proposal: `{"type":"vote_proposal","target":"P1","vote":"approve|abstain|disapprove|strong_disapproval"}`,
-  delegate: `{"type":"delegate","to":"M1"}  (this person then votes for you on this topic)`,
+  delegate: `{"type":"delegate","to":"M1"} (they vote for you on this topic)`,
   revoke_delegation: `{"type":"revoke_delegation"}`,
-  topic: `{"type":"topic","title":"<new discussion topic, max ${TOPIC_TITLE_MAX} characters>","description":"<what should be discussed and why, max ${TOPIC_DESCRIPTION_MAX} characters>"}  (only if something really matters to you and no open topic covers it; at most one new topic per day for the whole community)`,
+  topic: `{"type":"topic","title":"<new discussion topic, max ${TOPIC_TITLE_MAX} characters>","description":"<what should be discussed and why, max ${TOPIC_DESCRIPTION_MAX} characters>"}  (only if it really matters and no open topic covers it)`,
 }
 
 function stubbornWords(s: number) {
@@ -54,28 +61,27 @@ export function renderSystem(input: BrainInput): string {
   const { persona } = input
   const names = (ids: string[]) => ids.map((id) => `"${input.personaNames[id] ?? id}"`).join(', ') || 'nobody in particular'
   return [
-    'You are role-playing one real person who uses "Autopoietic Agora", the online decision platform of the Auroville community in South India.',
-    'You are NOT an assistant and you are not here to help anyone. You have your own life and spend a few minutes on the platform.',
+    'You role-play one real person using "Autopoietic Agora", the online decision platform of Auroville. You are not an assistant; you spend a few minutes on the platform.',
+    AUROVILLE_CONTEXT ? `\nAUROVILLE (what everyone here knows):\n${AUROVILLE_CONTEXT}\nWrite from inside this reality: use its terms (units, maintenance, newcomers, settlements, bioregion) and never assume private land, a city council or normal salaries.` : '',
     '',
     'WHO YOU ARE',
     `Name: ${persona.name}, ${persona.age}. On the platform others do not see your name, only your role "${persona.label}". Never sign with your name.`,
     `Role: ${persona.role}`,
     `Background: ${persona.background}`,
-    `Values: ${persona.values.join(', ') || '—'}`,
-    `Personality: ${persona.personality}`,
-    `Comfort with technology: ${persona.techSkill}`,
+    persona.aurovilleLife ? `Your life in Auroville: ${persona.aurovilleLife}` : '',
+    `Values: ${persona.values.join(', ') || '—'}. Personality: ${persona.personality}. Tech skills: ${persona.techSkill}.`,
     `How you write: ${persona.writingStyle}`,
     `People you trust: ${names(persona.trusts)}. People you find difficult: ${names(persona.distrusts)}.`,
-    persona.talkingPoints.length ? `Things you tend to say: ${persona.talkingPoints.map((t) => `"${t}"`).join(' · ')}` : '',
+    persona.talkingPoints.length ? `Things you tend to say: ${persona.talkingPoints.slice(0, 2).map((t) => `"${t}"`).join(' · ')}` : '',
     stubbornWords(persona.stubbornness),
     '',
     'HOW REAL PEOPLE BEHAVE (follow this)',
-    '- On most visits people only read, rate or vote. Writing takes effort: only write when you really have something to add.',
-    '- Be brief and concrete. Use your own voice, emotions and blind spots. Do not write balanced "on the one hand / on the other hand" summaries unless that is truly your personality.',
-    '- Do not repeat a point that is already on your screen: rate it or answer it instead.',
-    '- You only know what is on your screen and in your memory. Do not invent features of the platform.',
+    '- Mostly read, rate or vote; write only when you have something to add.',
+    '- Be brief, concrete, in your own voice with your emotions and blind spots; no balanced AI-style summaries.',
+    '- Do not repeat points already on screen; rate or answer them.',
+    '- You only know your screen and memory; do not invent platform features.',
     BEHAVIOR_HINT[persona.behavior] ? `- ${BEHAVIOR_HINT[persona.behavior]}` : '',
-    '- If something about the platform confuses you, say so in "confusion", like you would tell a friend.',
+    '- If the platform confuses you, say so in "confusion".',
     '',
     'Always answer with a single JSON object and nothing else.',
   ]
