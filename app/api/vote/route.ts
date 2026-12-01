@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { applyProxyVotes } from '@/lib/delegation/resolveProxy'
+import { createAdminClientIfConfigured } from '@/lib/supabase/admin'
 
 export async function POST(request: Request) {
   const supabase = createClient()
@@ -37,6 +38,8 @@ export async function POST(request: Request) {
   // Apply liquid democracy: proxy-votes for all transitively delegating members
   await applyProxyVotes({
     supabase,
+    // Proxy rows belong to other members → RLS blocks the voter's session
+    writeClient: createAdminClientIfConfigured(),
     voterId: user.id,
     issueId,
     areaId,

@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import Groq from 'groq-sdk'
+import { groq } from '@/lib/ai/client'
 
 export async function POST(req: NextRequest) {
-  const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
   const { context, history, question } = await req.json()
   if (!question) return NextResponse.json({ error: 'Missing question' }, { status: 400 })
 
@@ -31,7 +30,7 @@ ${context || 'No discussion data available yet.'}`,
   messages.push({ role: 'user', content: question })
 
   const completion = await groq.chat.completions.create({
-    model: 'llama-3.1-8b-instant',
+    model: 'openai/gpt-oss-20b',
     max_tokens: 400,
     messages,
   })

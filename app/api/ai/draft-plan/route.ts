@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import Groq from 'groq-sdk'
+import { groq } from '@/lib/ai/client'
 import { createClient } from '@/lib/supabase/server'
 import { SECTION_TEMPLATE } from '@/lib/execution/sections'
 
@@ -72,9 +72,8 @@ export async function POST(request: Request) {
   let sections: Record<string, string> = {}
 
   try {
-    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
     const chat = await groq.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
+      model: 'openai/gpt-oss-120b',
       max_tokens: 4000,
       messages: [{
         role: 'user',

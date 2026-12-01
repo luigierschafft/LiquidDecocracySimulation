@@ -6,7 +6,19 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "sim": "tsx sim/src/cli.ts",
+    "sim:offline": "tsx sim/src/cli.ts offline",
+    "sim:run": "tsx sim/src/cli.ts run",
+    "sim:check": "tsx sim/src/cli.ts check",
+    "sim:interview": "tsx sim/src/cli.ts interview",
+    "sim:cleanup": "tsx sim/src/cli.ts cleanup",
+    "sim:test": "tsx --test sim/tests/*.test.ts",
+    "sim:typecheck": "tsc -p sim/tsconfig.json",
+    "sim:local:up": "bash sim/local-supabase/up.sh",
+    "sim:local:down": "docker compose -f sim/local-supabase/docker-compose.yml --env-file sim/local-supabase/local.env down",
+    "sim:local:reset": "docker compose -f sim/local-supabase/docker-compose.yml --env-file sim/local-supabase/local.env down -v && bash sim/local-supabase/up.sh",
+    "sim:lab": "tsx sim/src/cli.ts lab"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.82.0",
@@ -42,6 +54,7 @@
     "eslint-config-next": "14.2.35",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
+    "tsx": "^4.20.6",
     "typescript": "^5"
   }
 }
