@@ -5,7 +5,7 @@ import type { Brain, BrainInput, Decision } from './types'
 
 const TOPIC_IDEAS: [string, string][] = [
   ['Shade trees along the main cycle paths', 'Cycling at noon is too hot. Should we plant shade trees along the main cycle paths?'],
-  ['A shared tool library for all settlements', 'Many households buy the same tools. A shared library could save money and space.'],
+  ['A shared tool library for all communities', 'Many households buy the same tools. A shared library could save money and space.'],
   ['Quiet hours after 10 pm', 'Music and motorbikes late at night disturb people. Do we need agreed quiet hours?'],
   ['More Tamil classes for newcomers', 'Newcomers rarely learn Tamil. Should learning it be part of the Newcomer process?'],
   ['Monthly open kitchen for neighbours from the villages', 'A simple shared meal every month to meet our neighbours.'],
