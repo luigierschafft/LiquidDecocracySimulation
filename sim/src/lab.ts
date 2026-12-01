@@ -28,6 +28,10 @@ export interface LabOptions {
   delayMs?: number
   /** Pause between rounds (live mode). Topic limit is then 1 per 24 h. */
   liveIntervalMs?: number
+  /** Allow every action type in every phase (bots cannot change phases without the service key) */
+  allPhases?: boolean
+  /** Extra instruction for every visit, e.g. "vote and argue" */
+  focus?: string
   /** Called after every round (e.g. to write the report) */
   onRound?: (round: number) => void
 }
@@ -127,6 +131,15 @@ export async function runLab(opts: LabOptions) {
         snap = anyTopic
       }
       const view = buildView(snap, persona, me, round, rng)
+      if (topic && opts.allPhases) {
+        view.allowed = ['statement', 'argument', 'rate', 'vote_statement', 'proposal', 'proposal_argument', 'improvement', 'vote_proposal', 'delegate', 'revoke_delegation']
+        if (!view.proposals.length && snap.proposals.length) {
+          // proposals are hidden in the Discussion phase of the view; show them anyway
+          const full = buildView({ ...snap, topic: { ...snap.topic, status: 'discussion' } }, persona, me, round, rng)
+          view.proposals = full.proposals
+          Object.assign(view.refs, Object.fromEntries(Object.entries(full.refs).filter(([k]) => k.startsWith('P'))))
+        }
+      }
       if (!topic) view.allowed = []
       if (topicOpen) view.allowed = [...view.allowed, 'topic']
       if (view.allowed.length === 0) {
@@ -143,6 +156,7 @@ export async function runLab(opts: LabOptions) {
         position: 0,
         news: [],
         otherTopics: topics.filter((t) => t.id !== topic?.id).map((t) => t.title).slice(0, 12),
+        focus: opts.focus,
       })
       log.emit(
         {

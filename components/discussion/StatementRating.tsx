@@ -95,8 +95,8 @@ export function StatementRating({ statementId, userId, currentRating, currentVot
           const active = selectedVote === v
           const styles = {
             disagree: active ? 'bg-red-500 border-red-500 text-white' : 'border-red-200 text-red-500 hover:bg-red-50',
-            pass:     active ? 'bg-gray-300 border-gray-400 text-gray-700' : 'border-gray-200 text-gray-400 hover:bg-gray-50',
-            agree:    active ? 'bg-green-500 border-green-500 text-white' : 'border-green-200 text-green-600 hover:bg-green-50',
+            pass:     active ? 'bg-gray-300 border-gray-400 text-gray-700' : 'border-gray-200 text-gray-500 hover:bg-gray-50',
+            agree:    active ? 'bg-forest-500 border-forest-500 text-white' : 'border-forest-200 text-forest-600 hover:bg-forest-50',
           }
           return (
             <button
@@ -113,7 +113,7 @@ export function StatementRating({ statementId, userId, currentRating, currentVot
 
       {/* Importance slider — completely independent from vote buttons */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-gray-400 shrink-0">Not important</span>
+        <span className="text-xs text-gray-500 shrink-0">Not important</span>
         <div className="flex items-center gap-0.5">
           {Array.from({ length: 11 }, (_, i) => i).map((val) => {
             const t = val / 10
@@ -127,20 +127,20 @@ export function StatementRating({ statementId, userId, currentRating, currentVot
                 disabled={loadingRating}
                 style={{ backgroundColor: bg }}
                 className={`w-6 h-6 rounded flex items-center justify-center text-xs font-bold transition-all border-2 ${
-                  isSelected ? 'border-purple-700 scale-110 shadow-md' : 'border-transparent hover:border-purple-400'
+                  isSelected ? 'border-terra-700 scale-110 shadow-md' : 'border-transparent hover:border-terra-400'
                 }`}
               >
                 {isSelected && (
-                  <span className={val >= 6 ? 'text-white' : 'text-purple-900'}>{val}</span>
+                  <span className={val >= 6 ? 'text-white' : 'text-terra-900'}>{val}</span>
                 )}
               </button>
             )
           })}
         </div>
-        <span className="text-xs text-gray-400 shrink-0">Very important</span>
+        <span className="text-xs text-gray-500 shrink-0">Very important</span>
         {avgRating !== null && (
           <span className="text-xs text-gray-500 ml-2">
-            avg: <span className="font-semibold text-purple-700">{avgRating.toFixed(1)}</span>
+            avg: <span className="font-semibold text-terra-700">{avgRating.toFixed(1)}</span>
           </span>
         )}
       </div>

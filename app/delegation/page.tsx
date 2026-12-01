@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect, notFound } from 'next/navigation'
 import { DelegationManager } from '@/components/delegation/DelegationManager'
 import Link from 'next/link'
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function DelegationPage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   if (!user) redirect('/auth/login')
 
   const modules = await getEffectiveModules(user.id)

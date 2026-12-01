@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import Image from 'next/image'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function PlayDelegationPage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   if (!user) redirect('/auth/login')
 
   const [{ data: delegations }, { data: members }, { data: areas }, { data: issues }] = await Promise.all([

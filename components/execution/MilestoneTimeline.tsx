@@ -44,17 +44,17 @@ export function MilestoneTimeline({ milestones, planId, userId }: Props) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-4">
       <div className="flex items-center gap-2">
-        <Flag className="w-4 h-4 text-purple-600" />
+        <Flag className="w-4 h-4 text-terra-600" />
         <h3 className="text-sm font-semibold text-gray-700">Milestones</h3>
       </div>
 
       {sorted.length === 0 && (
-        <p className="text-xs text-gray-400">No milestones yet.</p>
+        <p className="text-xs text-gray-500">No milestones yet.</p>
       )}
 
       <div className="relative">
         {sorted.length > 0 && (
-          <div className="absolute left-2 top-2 bottom-2 w-0.5 bg-purple-100" />
+          <div className="absolute left-2 top-2 bottom-2 w-0.5 bg-terra-100" />
         )}
         <div className="space-y-4">
           {sorted.map((ms) => {
@@ -63,10 +63,10 @@ export function MilestoneTimeline({ milestones, planId, userId }: Props) {
               : null
             return (
               <div key={ms.id} className="flex items-start gap-4 pl-6 relative">
-                <div className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-purple-600 border-2 border-white shadow-sm" />
+                <div className="absolute left-0 top-1.5 w-4 h-4 rounded-full bg-terra-600 border-2 border-white shadow-sm" />
                 <div>
                   <p className="text-sm font-medium text-gray-800">{ms.title}</p>
-                  {dateStr && <p className="text-xs text-gray-400">{dateStr}</p>}
+                  {dateStr && <p className="text-xs text-gray-500">{dateStr}</p>}
                 </div>
               </div>
             )
@@ -83,20 +83,20 @@ export function MilestoneTimeline({ milestones, planId, userId }: Props) {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Milestone title…"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
                 autoFocus
               />
               <input
                 type="date"
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
               />
               <div className="flex gap-2">
                 <button
                   onClick={handleAdd}
                   disabled={loading || !title.trim()}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-medium py-2 rounded-lg transition-colors"
+                  className="flex-1 bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-xs font-medium py-2 rounded-lg transition-colors"
                 >
                   {loading ? 'Saving…' : 'Add'}
                 </button>
@@ -111,7 +111,7 @@ export function MilestoneTimeline({ milestones, planId, userId }: Props) {
           ) : (
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-1.5 text-xs text-purple-600 hover:text-purple-700 font-medium"
+              className="flex items-center gap-1.5 text-xs text-terra-600 hover:text-terra-700 font-medium"
             >
               <Plus className="w-3.5 h-3.5" />
               Add milestone

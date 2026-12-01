@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowLeft, BarChart3 } from 'lucide-react'
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminAnalyticsPage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   if (!user) notFound()
 
   const { data: member } = await supabase

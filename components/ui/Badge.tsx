@@ -9,9 +9,9 @@ interface BadgeProps {
 const variants = {
   default: 'bg-accent/10 text-accent',
   sand: 'bg-sand text-foreground/70',
-  green: 'bg-green-100 text-green-800',
+  green: 'bg-forest-100 text-forest-800',
   blue: 'bg-blue-100 text-blue-800',
-  purple: 'bg-purple-100 text-purple-800',
+  purple: 'bg-terra-100 text-terra-800',
 }
 
 export function Badge({ children, className, variant = 'default' }: BadgeProps) {

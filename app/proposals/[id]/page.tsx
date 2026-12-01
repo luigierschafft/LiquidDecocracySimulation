@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { Badge } from '@/components/ui/Badge'
 import { VoteBar, type WeightedVoteCount } from '@/components/proposals/VoteBar'
@@ -358,7 +358,7 @@ export default async function ProposalDetailPage({ params }: Props) {
 
       {/* Accepted proposal banner */}
       {acceptedInitiative && (
-        <div className="rounded-xl border border-auro-green/40 bg-green-50/50 px-5 py-4 space-y-2">
+        <div className="rounded-xl border border-auro-green/40 bg-forest-50/50 px-5 py-4 space-y-2">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 text-auro-green font-semibold text-sm">

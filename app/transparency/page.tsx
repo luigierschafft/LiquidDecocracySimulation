@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { notFound } from 'next/navigation'
 import { getEffectiveModules } from '@/lib/modules'
 import { getCurrentPlatformId } from '@/lib/platform'
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function TransparencyPage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   const [modules, platformId] = await Promise.all([
     getEffectiveModules(user?.id),
     getCurrentPlatformId(),

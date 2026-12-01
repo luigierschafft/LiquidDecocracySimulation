@@ -46,7 +46,7 @@ export function CreateWorkspaceButton({ topicId, proposalId }: Props) {
     <button
       onClick={handleCreate}
       disabled={loading}
-      className="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors shadow-sm"
+      className="inline-flex items-center gap-2 bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-colors shadow-sm"
     >
       <Rocket className="w-4 h-4" />
       {loading ? 'Creating…' : 'Start Workspace'}

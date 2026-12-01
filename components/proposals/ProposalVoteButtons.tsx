@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { ProposalVote } from '@/lib/types/ev'
 import { useModules } from '@/components/ModulesContext'
-import { CelebrationAnimation } from '@/components/ui/CelebrationAnimation'
+import dynamic from 'next/dynamic'
+const CelebrationAnimation = dynamic(() => import('@/components/ui/CelebrationAnimation').then((m) => m.CelebrationAnimation), { ssr: false })
 import { DisapproveReasonModal } from './DisapproveReasonModal'
 import { StrongNoNeedsModal } from './StrongNoNeedsModal'
 import { PositionPaperModal } from './PositionPaperModal'
@@ -17,8 +18,8 @@ const VOTE_OPTIONS: { value: VoteValue; label: string; activeClass: string; base
   {
     value: 'approve',
     label: 'Approve',
-    activeClass: 'bg-green-600 text-white border-green-600',
-    baseClass: 'border-green-200 text-green-700 hover:bg-green-50',
+    activeClass: 'bg-forest-600 text-white border-forest-600',
+    baseClass: 'border-forest-200 text-forest-700 hover:bg-forest-50',
   },
   {
     value: 'abstain',

@@ -5,7 +5,8 @@ import { ExternalLink } from 'lucide-react'
 import { createClient } from '@/lib/supabase/browser'
 import { StatementRating } from './StatementRating'
 import { KialoTreeView } from './KialoTreeView'
-import { SunView } from './SunView'
+import dynamic from 'next/dynamic'
+const SunView = dynamic(() => import('./SunView').then((m) => m.SunView), { ssr: false })
 
 type ViewMode = 'split' | 'sun'
 
@@ -84,8 +85,8 @@ export function StatementCard({ statement, userId }: Props) {
         className="cursor-pointer group"
         onClick={() => { setOpen((v) => !v); if (!open) setViewMode('split') }}
       >
-        <p className="text-sm font-medium text-gray-900 leading-relaxed group-hover:text-purple-700 transition-colors">{statement.text}</p>
-        <p className="text-xs text-gray-300 group-hover:text-purple-300 transition-colors mt-1">
+        <p className="text-sm font-medium text-gray-900 leading-relaxed group-hover:text-terra-700 transition-colors">{statement.text}</p>
+        <p className="text-xs text-gray-500 group-hover:text-terra-300 transition-colors mt-1">
           {open ? 'Click to close discussion' : 'Click to open discussion'}
         </p>
       </div>
@@ -98,7 +99,7 @@ export function StatementCard({ statement, userId }: Props) {
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-purple-600 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded-full transition-colors"
+              className="inline-flex items-center gap-1 text-xs text-terra-600 bg-terra-50 hover:bg-terra-100 px-2 py-0.5 rounded-full transition-colors"
             >
               <ExternalLink className="w-3 h-3" />
               Source {sourceLinks.length > 1 ? i + 1 : ''}
@@ -123,7 +124,7 @@ export function StatementCard({ statement, userId }: Props) {
 
       {!userId && avgRating !== null && (
         <p className="text-xs text-gray-500">
-          Importance average: <span className="font-semibold text-purple-700">{avgRating.toFixed(1)}</span>
+          Importance average: <span className="font-semibold text-terra-700">{avgRating.toFixed(1)}</span>
         </p>
       )}
 
@@ -132,9 +133,9 @@ export function StatementCard({ statement, userId }: Props) {
           onClick={() => { setOpen((v) => !v); if (!open) setViewMode('split') }}
           className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${
             open
-              ? 'bg-purple-600 text-white'
+              ? 'bg-terra-600 text-white'
               : argCount > 0
-              ? 'bg-green-100 text-green-700 hover:bg-green-200'
+              ? 'bg-forest-100 text-forest-700 hover:bg-forest-200'
               : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
           }`}
         >
@@ -177,7 +178,7 @@ export function StatementCard({ statement, userId }: Props) {
             onNodeClick={(id) => setSunClickedNodeId(id)}
           />
           <div className="border-t border-gray-100 pt-4">
-            <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">Argument Tree</p>
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Argument Tree</p>
             <KialoTreeView statementId={statement.id} statementText={statement.text} userId={userId} autoFocusNodeId={sunClickedNodeId} />
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { getEffectiveModules } from '@/lib/modules'
 import { notFound, redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function CustomGovernancePage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   if (!user) redirect('/auth/login')
 
   const [modules, memberResult, { data: policies }] = await Promise.all([

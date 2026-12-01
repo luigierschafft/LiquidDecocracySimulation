@@ -38,7 +38,7 @@ export function AiDiffPanel({ currentText, nextText }: Props) {
   if (!nextText) {
     return (
       <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 h-full flex items-center justify-center">
-        <p className="text-xs text-gray-400 text-center">This is the most recent proposal.</p>
+        <p className="text-xs text-gray-500 text-center">This is the most recent proposal.</p>
       </div>
     )
   }
@@ -46,12 +46,12 @@ export function AiDiffPanel({ currentText, nextText }: Props) {
   return (
     <div className="bg-gray-50 rounded-xl border border-gray-200 p-4 space-y-3">
       <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide flex items-center gap-1.5">
-        <Sparkles className="w-3.5 h-3.5 text-purple-500" />
+        <Sparkles className="w-3.5 h-3.5 text-terra-500" />
         Key differences to next proposal
       </h3>
 
       {loading && (
-        <p className="text-xs text-gray-400 animate-pulse">Analysing…</p>
+        <p className="text-xs text-gray-500 animate-pulse">Analysing…</p>
       )}
 
       {result && (
@@ -62,7 +62,7 @@ export function AiDiffPanel({ currentText, nextText }: Props) {
               <ul className="space-y-1">
                 {result.only_in_a.map((item, i) => (
                   <li key={i} className="flex items-start gap-1.5 text-xs text-gray-700">
-                    <span className="text-green-600 font-bold mt-0.5">+</span>
+                    <span className="text-forest-600 font-bold mt-0.5">+</span>
                     {item}
                   </li>
                 ))}
@@ -83,7 +83,7 @@ export function AiDiffPanel({ currentText, nextText }: Props) {
             </div>
           )}
           {result.only_in_a.length === 0 && result.only_in_b.length === 0 && (
-            <p className="text-xs text-gray-400">No significant differences found.</p>
+            <p className="text-xs text-gray-500">No significant differences found.</p>
           )}
         </div>
       )}

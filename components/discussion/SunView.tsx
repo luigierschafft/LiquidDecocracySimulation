@@ -279,7 +279,7 @@ export function SunView({ statementId, statementText, userId, onNodeClick }: Pro
   return (
     <div>
       {!dataLoaded && (
-        <div className="text-xs text-gray-400 py-6 text-center">Loading…</div>
+        <div className="text-xs text-gray-500 py-6 text-center">Loading…</div>
       )}
       <div
         ref={containerRef}
@@ -287,7 +287,7 @@ export function SunView({ statementId, statementText, userId, onNodeClick }: Pro
         style={{ borderRadius: '12px', overflow: 'hidden' }}
       />
       {dataLoaded && tree.length === 0 && (
-        <p className="text-xs text-gray-400 text-center pb-2">
+        <p className="text-xs text-gray-500 text-center pb-2">
           No arguments yet — switch to Split view to add some.
         </p>
       )}

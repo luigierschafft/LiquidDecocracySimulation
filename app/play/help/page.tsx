@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { HelpSession } from '@/components/play/HelpSession'
@@ -9,7 +9,7 @@ const CUTOFF = '2026-04-30'
 
 export default async function PlayHelpPage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   if (!user) redirect('/auth/login')
 
   const [{ data: issues }, { data: stmts }] = await Promise.all([

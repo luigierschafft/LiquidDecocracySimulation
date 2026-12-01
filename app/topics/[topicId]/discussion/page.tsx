@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { StatementList } from '@/components/discussion/StatementList'
 import { AddStatementForm } from '@/components/discussion/AddStatementForm'
 import { CouncilOfElders } from '@/components/discussion/CouncilOfElders'
@@ -11,7 +11,7 @@ export default async function DiscussionPage({ params }: { params: { topicId: st
   const supabase = createClient()
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = await getUser()
 
   const modules = await getEffectiveModules(user?.id)
   const duplicateDetectionEnabled = modules.ai_duplicate_detection ?? false

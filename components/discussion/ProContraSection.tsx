@@ -61,11 +61,11 @@ function MiniScale({ opinionId, userId }: { opinionId: string; userId: string | 
           disabled={loading}
           style={{ backgroundColor: interpolateColor(val / 10) }}
           className={`w-3.5 h-3.5 rounded-sm transition-all border flex items-center justify-center ${
-            selected === val ? 'border-purple-700 scale-110' : 'border-transparent hover:border-purple-400'
+            selected === val ? 'border-terra-700 scale-110' : 'border-transparent hover:border-terra-400'
           }`}
         >
           {selected === val && (
-            <span className={`text-[8px] font-bold leading-none ${val >= 6 ? 'text-white' : 'text-purple-900'}`}>{val}</span>
+            <span className={`text-[8px] font-bold leading-none ${val >= 6 ? 'text-white' : 'text-terra-900'}`}>{val}</span>
           )}
         </button>
       ))}

@@ -20,7 +20,7 @@ export function DiffView({ oldText, newText, label }: Props) {
         <div className="flex items-center justify-between">
           <p className="text-xs font-semibold text-foreground/60">{label}</p>
           <span className="text-[11px] text-foreground/40">
-            {added > 0 && <span className="text-green-600 font-medium">+{added}</span>}
+            {added > 0 && <span className="text-forest-600 font-medium">+{added}</span>}
             {added > 0 && removed > 0 && ' · '}
             {removed > 0 && <span className="text-red-500 font-medium">−{removed}</span>}
             {added === 0 && removed === 0 && <span>No changes</span>}
@@ -31,7 +31,7 @@ export function DiffView({ oldText, newText, label }: Props) {
         {ops.map((op, i) => {
           if (op.type === 'equal') return <span key={i}>{op.text}</span>
           if (op.type === 'insert') return (
-            <mark key={i} className="bg-green-100 text-green-800 rounded px-0.5 no-underline">
+            <mark key={i} className="bg-forest-100 text-forest-800 rounded px-0.5 no-underline">
               {op.text}
             </mark>
           )

@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { createClient } from '@/lib/supabase/server'
 
 export interface Module {
@@ -30,7 +31,7 @@ export async function getAllModules(): Promise<Module[]> {
  * - If module is NOT user_configurable → admin_enabled is final
  * - If module IS user_configurable → user override wins if set, else admin_enabled
  */
-export async function getEffectiveModules(userId?: string | null): Promise<ModuleMap> {
+async function loadEffectiveModules(userId?: string | null): Promise<ModuleMap> {
   const supabase = createClient()
 
   const { data: modules } = await supabase
@@ -105,3 +106,6 @@ export async function getUserConfigurableModules(userId: string): Promise<(Modul
     effective: m.key in overrides ? overrides[m.key] : m.admin_enabled,
   }))
 }
+
+/** Cached per request: layout and page both need the module map. */
+export const getEffectiveModules = cache(loadEffectiveModules)

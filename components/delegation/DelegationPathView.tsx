@@ -47,7 +47,7 @@ function ScopeBadge({ label }: { label: string }) {
   const isTopic = label.startsWith('Topic')
   return (
     <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-      isTopic ? 'bg-purple-100 text-purple-700' :
+      isTopic ? 'bg-terra-100 text-terra-700' :
       isArea  ? 'bg-blue-100 text-blue-700' :
                 'bg-sand text-foreground/50'
     }`}>

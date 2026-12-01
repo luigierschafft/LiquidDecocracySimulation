@@ -33,13 +33,13 @@ export function ProposalDocument({ planId, proposalText, userId }: Props) {
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-purple-600" />
+          <FileText className="w-4 h-4 text-terra-600" />
           <h3 className="text-sm font-semibold text-gray-700">Project Proposal</h3>
         </div>
         {userId && !editing && (
           <button
             onClick={() => setEditing(true)}
-            className="text-gray-400 hover:text-purple-600 transition-colors"
+            className="text-gray-500 hover:text-terra-600 transition-colors"
             title="Edit proposal"
           >
             <Edit3 className="w-4 h-4" />
@@ -53,7 +53,7 @@ export function ProposalDocument({ planId, proposalText, userId }: Props) {
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={24}
-            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-terra-500"
             placeholder="Write the project proposal here. Markdown is supported (# headings, **bold**, - lists)."
           />
           <div className="flex gap-2 justify-end">
@@ -66,7 +66,7 @@ export function ProposalDocument({ planId, proposalText, userId }: Props) {
             <button
               onClick={save}
               disabled={saving}
-              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 transition-colors"
+              className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-terra-600 text-white hover:bg-terra-700 disabled:opacity-50 transition-colors"
             >
               <Check className="w-3.5 h-3.5" /> Save
             </button>
@@ -80,7 +80,7 @@ export function ProposalDocument({ planId, proposalText, userId }: Props) {
             if (line.startsWith('### ')) return <h4 key={i} className="text-sm font-medium text-gray-700 mt-2 mb-0.5">{line.slice(4)}</h4>
             if (line.startsWith('- ') || line.startsWith('* ')) return (
               <div key={i} className="flex gap-2 text-sm leading-relaxed">
-                <span className="text-purple-400 shrink-0">•</span>
+                <span className="text-terra-400 shrink-0">•</span>
                 <span dangerouslySetInnerHTML={{ __html: formatInline(line.slice(2)) }} />
               </div>
             )
@@ -89,7 +89,7 @@ export function ProposalDocument({ planId, proposalText, userId }: Props) {
           })}
         </div>
       ) : (
-        <p className="text-sm text-gray-400 italic">
+        <p className="text-sm text-gray-500 italic">
           No proposal document yet.{userId ? ' Click the edit icon to start writing.' : ''}
         </p>
       )}

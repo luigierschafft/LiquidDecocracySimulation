@@ -9,6 +9,8 @@ export interface BrainInput {
   view: PersonaView
   /** Titles of other open topics (lab mode), so nobody opens a duplicate */
   otherTopics?: string[]
+  /** Optional instruction what to concentrate on during this visit */
+  focus?: string
   /** Short lines about what this persona did before */
   memory: string[]
   /** Position on the scenario axis, -1 … +1 */

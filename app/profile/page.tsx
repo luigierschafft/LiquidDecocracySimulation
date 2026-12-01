@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { ProfileForm } from '@/components/profile/ProfileForm'
 import { getEffectiveModules } from '@/lib/modules'
@@ -14,7 +14,7 @@ const CUTOFF = '2026-04-30'
 
 export default async function ProfilePage() {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   if (!user) redirect('/auth/login')
 
   const { data: member } = await supabase.from('member').select('*').eq('id', user.id).single()
@@ -200,10 +200,10 @@ export default async function ProfilePage() {
 
   const kindColor: Record<string, string> = {
     Statement: 'bg-blue-50 text-blue-700',
-    Proposal: 'bg-violet-50 text-violet-700',
+    Proposal: 'bg-terra-50 text-terra-700',
     Improvement: 'bg-amber-50 text-amber-700',
-    Proposition: 'bg-indigo-50 text-indigo-700',
-    Topic: 'bg-green-50 text-green-700',
+    Proposition: 'bg-terra-50 text-terra-700',
+    Topic: 'bg-forest-50 text-forest-700',
   }
 
   return (
@@ -237,7 +237,7 @@ export default async function ProfilePage() {
               )}
               {member?.is_admin && <Badge>Admin</Badge>}
               {rolesEnabled && member?.is_moderator && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-terra-100 text-terra-700 text-xs font-semibold">
                   <Shield className="w-3 h-3" />
                   Moderator
                 </span>

@@ -13,7 +13,7 @@ interface Props {
 }
 
 const STATUS_STYLES: Record<ExecutionTeamMember['status'], string> = {
-  active: 'bg-green-100 text-green-700',
+  active: 'bg-forest-100 text-forest-700',
   interested: 'bg-yellow-100 text-yellow-700',
 }
 
@@ -111,13 +111,13 @@ export function TeamList({ team, planId, userId }: Props) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-4 space-y-4">
       <div className="flex items-center gap-2">
-        <Users className="w-4 h-4 text-purple-600" />
+        <Users className="w-4 h-4 text-terra-600" />
         <h3 className="text-sm font-semibold text-gray-700">Team</h3>
-        <span className="text-xs text-gray-400">({team.length})</span>
+        <span className="text-xs text-gray-500">({team.length})</span>
       </div>
 
       {activeMembers.length === 0 && (
-        <p className="text-xs text-gray-400">No team members yet. Be the first to join as Team Lead.</p>
+        <p className="text-xs text-gray-500">No team members yet. Be the first to join as Team Lead.</p>
       )}
 
       <div className="space-y-2">
@@ -132,7 +132,7 @@ export function TeamList({ team, planId, userId }: Props) {
                     {name}
                     {member.is_lead && <span className="ml-1.5 text-xs text-amber-600 font-normal">Lead</span>}
                   </p>
-                  {member.role && <p className="text-xs text-gray-400">{member.role}</p>}
+                  {member.role && <p className="text-xs text-gray-500">{member.role}</p>}
                 </div>
               </div>
               {isLead && member.user_id !== userId && (
@@ -163,12 +163,12 @@ export function TeamList({ team, planId, userId }: Props) {
               <div key={member.id} className="flex items-center justify-between gap-2 py-1">
                 <div>
                   <p className="text-sm text-gray-800">{name}</p>
-                  {member.role && <p className="text-xs text-gray-400">{member.role}</p>}
+                  {member.role && <p className="text-xs text-gray-500">{member.role}</p>}
                 </div>
                 <div className="flex gap-1">
                   <button
                     onClick={() => handleApprove(member.id)}
-                    className="p-1.5 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors"
+                    className="p-1.5 bg-forest-100 text-forest-700 rounded-lg hover:bg-forest-200 transition-colors"
                     title="Annehmen"
                   >
                     <Check className="w-3.5 h-3.5" />
@@ -197,7 +197,7 @@ export function TeamList({ team, planId, userId }: Props) {
                 value={roleText}
                 onChange={(e) => setRoleText(e.target.value)}
                 placeholder="Your role (optional)…"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
               />
               <div className="flex gap-2">
                 {!hasLead && (
@@ -213,7 +213,7 @@ export function TeamList({ team, planId, userId }: Props) {
                 <button
                   onClick={() => handleJoin(false)}
                   disabled={joining}
-                  className="flex-1 flex items-center justify-center gap-1.5 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-medium py-2 rounded-lg transition-colors"
+                  className="flex-1 flex items-center justify-center gap-1.5 bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-xs font-medium py-2 rounded-lg transition-colors"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                   {joining ? '…' : 'Anfrage senden'}
@@ -221,7 +221,7 @@ export function TeamList({ team, planId, userId }: Props) {
               </div>
               <button
                 onClick={() => setShowForm(false)}
-                className="w-full text-center text-xs text-gray-400 hover:text-gray-600"
+                className="w-full text-center text-xs text-gray-500 hover:text-gray-600"
               >
                 Cancel
               </button>
@@ -229,7 +229,7 @@ export function TeamList({ team, planId, userId }: Props) {
           ) : (
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-1.5 text-xs text-purple-600 hover:text-purple-700 font-medium"
+              className="flex items-center gap-1.5 text-xs text-terra-600 hover:text-terra-700 font-medium"
             >
               <UserPlus className="w-3.5 h-3.5" />
               Join team
@@ -246,7 +246,7 @@ export function TeamList({ team, planId, userId }: Props) {
               <select
                 value={selectedMemberId}
                 onChange={(e) => setSelectedMemberId(e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
               >
                 <option value="">Select a member…</option>
                 {allMembers.map((m) => (
@@ -260,13 +260,13 @@ export function TeamList({ team, planId, userId }: Props) {
                 value={addRole}
                 onChange={(e) => setAddRole(e.target.value)}
                 placeholder="Their role (optional)…"
-                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-terra-500"
               />
               <div className="flex gap-2">
                 <button
                   onClick={handleAddMember}
                   disabled={adding || !selectedMemberId}
-                  className="flex-1 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-medium py-2 rounded-lg transition-colors"
+                  className="flex-1 bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-xs font-medium py-2 rounded-lg transition-colors"
                 >
                   {adding ? 'Adding…' : 'Add to Team'}
                 </button>
@@ -281,7 +281,7 @@ export function TeamList({ team, planId, userId }: Props) {
           ) : (
             <button
               onClick={() => setShowAddMember(true)}
-              className="flex items-center gap-1.5 text-xs text-purple-600 hover:text-purple-700 font-medium"
+              className="flex items-center gap-1.5 text-xs text-terra-600 hover:text-terra-700 font-medium"
             >
               <Plus className="w-3.5 h-3.5" />
               Add team member

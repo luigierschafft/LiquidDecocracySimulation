@@ -10,8 +10,8 @@ const VOTE_OPTIONS: { value: ImprovementVoteValue; label: string; activeClass: s
   {
     value: 'approve',
     label: 'Approve',
-    activeClass: 'bg-green-600 text-white border-green-600',
-    baseClass: 'border-green-200 text-green-700 hover:bg-green-50',
+    activeClass: 'bg-forest-600 text-white border-forest-600',
+    baseClass: 'border-forest-200 text-forest-700 hover:bg-forest-50',
   },
   {
     value: 'abstain',
@@ -34,7 +34,7 @@ const VOTE_OPTIONS: { value: ImprovementVoteValue; label: string; activeClass: s
 ]
 
 const VOTE_COLORS: Record<ImprovementVoteValue, string> = {
-  approve: 'bg-green-500',
+  approve: 'bg-forest-500',
   abstain: 'bg-gray-400',
   disapprove: 'bg-orange-400',
   strong_disapproval: 'bg-red-600',
@@ -89,7 +89,7 @@ function ImprovementCard({ improvement, userId }: ImprovementCardProps) {
           </div>
           <div className="flex flex-wrap gap-2">
             {VOTE_OPTIONS.map((o) => (
-              <span key={o.value} className="text-xs text-gray-400">
+              <span key={o.value} className="text-xs text-gray-500">
                 <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1 ${VOTE_COLORS[o.value]}`} />
                 {o.label}: {counts[o.value]}
               </span>
@@ -162,7 +162,7 @@ export function ProposedImprovements({ proposalId, userId, improvements }: Props
       </h4>
 
       {improvements.length === 0 && (
-        <p className="text-xs text-gray-400">No suggestions yet.</p>
+        <p className="text-xs text-gray-500">No suggestions yet.</p>
       )}
 
       <div className="space-y-2">
@@ -178,12 +178,12 @@ export function ProposedImprovements({ proposalId, userId, improvements }: Props
             onChange={(e) => setText(e.target.value)}
             placeholder="Suggest an improvement…"
             rows={2}
-            className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-terra-500"
           />
           <button
             type="submit"
             disabled={loading || !text.trim()}
-            className="self-end bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
+            className="self-end bg-terra-600 hover:bg-terra-700 disabled:opacity-50 text-white text-sm px-3 py-2 rounded-lg transition-colors"
           >
             <Plus className="w-4 h-4" />
           </button>

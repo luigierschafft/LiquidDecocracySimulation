@@ -59,7 +59,7 @@ export function PropositionCard({
   return (
     <div
       id={`initiative-${initiative.id}`}
-      className={`card space-y-6 ${isAccepted ? 'border-auro-green/40 bg-green-50/20' : ''} ${isDraft ? 'border-dashed border-foreground/20 bg-foreground/[0.02]' : ''}`}
+      className={`card space-y-6 ${isAccepted ? 'border-auro-green/40 bg-forest-50/20' : ''} ${isDraft ? 'border-dashed border-foreground/20 bg-foreground/[0.02]' : ''}`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
@@ -117,7 +117,7 @@ export function PropositionCard({
             </div>
           )}
           {isAccepted && (
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-auro-green bg-green-100 px-2.5 py-1 rounded-full">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-auro-green bg-forest-100 px-2.5 py-1 rounded-full">
               <Trophy className="w-3.5 h-3.5" />
               Accepted
             </div>

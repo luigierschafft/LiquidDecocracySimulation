@@ -48,8 +48,8 @@ export function EmpathyModal({ proposalId, voteValue, onDone }: Props) {
       <div className="bg-white rounded-xl shadow-lg max-w-md w-full mx-4 p-6 flex flex-col gap-5">
         {thanked ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <Heart className="w-8 h-8 text-indigo-500 fill-indigo-100" />
-            <p className="text-sm font-medium text-indigo-700">
+            <Heart className="w-8 h-8 text-terra-500 fill-terra-100" />
+            <p className="text-sm font-medium text-terra-700">
               Thank you for your reflection
             </p>
           </div>
@@ -57,8 +57,8 @@ export function EmpathyModal({ proposalId, voteValue, onDone }: Props) {
           <>
             {/* Header */}
             <div className="flex items-center gap-3">
-              <div className="flex-shrink-0 w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center">
-                <Heart className="w-5 h-5 text-indigo-600" />
+              <div className="flex-shrink-0 w-9 h-9 rounded-full bg-terra-100 flex items-center justify-center">
+                <Heart className="w-5 h-5 text-terra-600" />
               </div>
               <h2 className="text-sm font-semibold text-gray-800">
                 A moment of empathy
@@ -68,7 +68,7 @@ export function EmpathyModal({ proposalId, voteValue, onDone }: Props) {
             {/* Subtext */}
             <p className="text-xs text-gray-500 leading-relaxed -mt-1">
               You voted{' '}
-              <span className="font-medium text-indigo-600">{voteLabel}</span>.
+              <span className="font-medium text-terra-600">{voteLabel}</span>.
               What do you think are the core values of people who voted differently?
             </p>
 
@@ -81,9 +81,9 @@ export function EmpathyModal({ proposalId, voteValue, onDone }: Props) {
                 }}
                 placeholder="They might value…"
                 rows={4}
-                className="w-full rounded-lg border border-indigo-200 bg-indigo-50/40 px-3 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-300 resize-none transition"
+                className="w-full rounded-lg border border-terra-200 bg-terra-50/40 px-3 py-2.5 text-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-terra-300 focus:border-terra-300 resize-none transition"
               />
-              <p className={`text-right text-xs ${charsLeft <= 50 ? 'text-orange-500' : 'text-gray-400'}`}>
+              <p className={`text-right text-xs ${charsLeft <= 50 ? 'text-orange-500' : 'text-gray-500'}`}>
                 {charsLeft} / {MAX_CHARS}
               </p>
             </div>
@@ -99,7 +99,7 @@ export function EmpathyModal({ proposalId, voteValue, onDone }: Props) {
               <button
                 onClick={handleSubmit}
                 disabled={submitting || text.trim().length === 0}
-                className="text-xs px-5 py-2 rounded-lg bg-indigo-600 text-white font-medium hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                className="text-xs px-5 py-2 rounded-lg bg-terra-600 text-white font-medium hover:bg-terra-700 disabled:opacity-50 transition-colors"
               >
                 {submitting ? 'Sharing…' : 'Share my reflection'}
               </button>

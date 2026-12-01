@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { ProposalCard } from '@/components/proposals/ProposalCard'
 import Link from 'next/link'
 import type { Issue, IssueStatus } from '@/lib/types'
@@ -22,7 +22,7 @@ interface Props {
 
 export default async function TopicsPage({ searchParams }: Props) {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
   const [modules, platformId] = await Promise.all([
     getEffectiveModules(user?.id),
     getCurrentPlatformId(),

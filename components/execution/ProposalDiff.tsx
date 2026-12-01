@@ -62,13 +62,13 @@ export function ProposalDiff({ proposal, sectionContent, userId }: Props) {
             {authorName[0]?.toUpperCase()}
           </div>
           <span className="text-xs font-medium text-gray-700">{authorName}</span>
-          <span className="text-xs text-gray-400">{dateStr}</span>
+          <span className="text-xs text-gray-500">{dateStr}</span>
         </div>
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => handleReview(true)}
             disabled={loading}
-            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-green-500 text-white hover:bg-green-600 disabled:opacity-50 transition-colors font-medium"
+            className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-forest-500 text-white hover:bg-forest-600 disabled:opacity-50 transition-colors font-medium"
           >
             <Check className="w-3 h-3" /> Accept
           </button>
@@ -92,7 +92,7 @@ export function ProposalDiff({ proposal, sectionContent, userId }: Props) {
           if (op.type === 'equal') return <span key={i}>{op.text}</span>
           if (op.type === 'delete')
             return <span key={i} className="bg-red-100 text-red-700 line-through">{op.text}</span>
-          return <span key={i} className="bg-green-100 text-green-700">{op.text}</span>
+          return <span key={i} className="bg-forest-100 text-forest-700">{op.text}</span>
         })}
       </div>
     </div>

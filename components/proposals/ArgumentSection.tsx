@@ -96,8 +96,8 @@ export function ArgumentSection({ initiativeId, arguments: initial, userId, weig
               onClick={() => setStance('pro')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                 stance === 'pro'
-                  ? 'bg-green-100 text-green-700 border border-green-300'
-                  : 'bg-sand text-foreground/50 hover:bg-green-50 border border-transparent'
+                  ? 'bg-forest-100 text-forest-700 border border-forest-300'
+                  : 'bg-sand text-foreground/50 hover:bg-forest-50 border border-transparent'
               }`}
             >
               <ThumbsUp className="w-3.5 h-3.5" />
@@ -147,7 +147,7 @@ export function ArgumentSection({ initiativeId, arguments: initial, userId, weig
       <div className="grid grid-cols-2 gap-3">
         {/* Pro column */}
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-green-700">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-forest-700">
             <ThumbsUp className="w-3.5 h-3.5" />
             Pro ({pros.length})
           </div>

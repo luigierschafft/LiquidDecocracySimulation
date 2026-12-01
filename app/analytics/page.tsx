@@ -96,7 +96,7 @@ export default async function AnalyticsPage() {
         {statCards.map((card) => (
           <div key={card.label} className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col gap-2">
             <span className="text-2xl">{card.icon}</span>
-            <span className="text-3xl font-bold text-purple-700">{card.value.toLocaleString()}</span>
+            <span className="text-3xl font-bold text-terra-700">{card.value.toLocaleString()}</span>
             <span className="text-sm text-foreground/60">{card.label}</span>
           </div>
         ))}
@@ -108,7 +108,7 @@ export default async function AnalyticsPage() {
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
           <h2 className="text-sm font-medium text-foreground/50 uppercase tracking-wide mb-4">New This Week</h2>
           <div className="flex flex-col gap-1">
-            <span className="text-5xl font-bold text-green-600">{newTopicsCount}</span>
+            <span className="text-5xl font-bold text-forest-600">{newTopicsCount}</span>
             <span className="text-foreground/60 text-sm mt-1">new topics</span>
           </div>
         </div>
@@ -131,7 +131,7 @@ export default async function AnalyticsPage() {
                   </div>
                   <div className="ml-6 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-purple-400 rounded-full"
+                      className="h-full bg-terra-400 rounded-full"
                       style={{ width: `${Math.round((topic.count / maxCount) * 100)}%` }}
                     />
                   </div>

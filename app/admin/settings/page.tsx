@@ -90,7 +90,7 @@ export default async function AdminSettingsPage() {
         <div className="flex items-center gap-3">
           <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${
             governanceMode === 'v2'
-              ? 'bg-purple-100 text-purple-700'
+              ? 'bg-terra-100 text-terra-700'
               : 'bg-blue-100 text-blue-700'
           }`}>
             {governanceMode === 'v2' ? 'V2 — Simplified' : 'V1 — Full Process'}

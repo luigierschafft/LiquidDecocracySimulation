@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server'
+import { createClient, getUser } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { PlatformSelectClient } from './PlatformSelectClient'
 import type { Platform, PlatformMember } from '@/lib/types'
@@ -11,7 +11,7 @@ interface Props {
 
 export default async function PlatformSelectPage({ searchParams }: Props) {
   const supabase = createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getUser()
 
   if (!user) redirect('/auth/login')
 

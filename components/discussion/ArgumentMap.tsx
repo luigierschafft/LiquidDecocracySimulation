@@ -287,14 +287,14 @@ export function ArgumentMap({ issueId, userId, initialOpinions }: Props) {
       {selected && (
         <div className={`rounded-xl border p-4 space-y-3 ${
           selected.intent === 'support'
-            ? 'border-green-200 bg-green-50/50'
+            ? 'border-forest-200 bg-forest-50/50'
             : 'border-red-200 bg-red-50/50'
         }`}>
           <div className="flex items-start justify-between gap-3">
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center gap-2">
                 {selected.intent === 'support'
-                  ? <ThumbsUp className="w-3.5 h-3.5 text-green-600 flex-shrink-0" />
+                  ? <ThumbsUp className="w-3.5 h-3.5 text-forest-600 flex-shrink-0" />
                   : <ThumbsDown className="w-3.5 h-3.5 text-red-500 flex-shrink-0" />
                 }
                 <span className="text-xs text-foreground/40">
@@ -316,8 +316,8 @@ export function ArgumentMap({ issueId, userId, initialOpinions }: Props) {
                   onClick={() => setAddingSide(addingSide === 'support' ? null : 'support')}
                   className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
                     addingSide === 'support'
-                      ? 'bg-green-600 text-white border-green-600'
-                      : 'text-green-700 border-green-300 hover:bg-green-50'
+                      ? 'bg-forest-600 text-white border-forest-600'
+                      : 'text-forest-700 border-forest-300 hover:bg-forest-50'
                   }`}
                 >
                   <ThumbsUp className="w-3 h-3" /> Pro
@@ -371,8 +371,8 @@ export function ArgumentMap({ issueId, userId, initialOpinions }: Props) {
               onClick={() => setAddingSide(addingSide === 'support' ? null : 'support')}
               className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border transition-colors ${
                 addingSide === 'support'
-                  ? 'bg-green-600 text-white border-green-600'
-                  : 'text-green-700 border-green-300 hover:bg-green-50'
+                  ? 'bg-forest-600 text-white border-forest-600'
+                  : 'text-forest-700 border-forest-300 hover:bg-forest-50'
               }`}
             >
               <ThumbsUp className="w-3 h-3" /> Pro
