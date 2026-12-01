@@ -1,0 +1,52 @@
+{
+  "id": "mobilitaet",
+  "title": "Electric shuttle and a car-free zone around the Town Hall",
+  "description": "Traffic and dust around the Town Hall area keep growing. Proposal for discussion: an electric shuttle every 20 minutes and no private cars or motorbikes within 500 m of the Town Hall.",
+  "scope": "Transport in the city area around the Town Hall. Not part of this topic: the main road through the villages.",
+  "area": "Roads & Transport",
+  "initiator": "joost",
+  "axis": {
+    "question": "Should the Town Hall area become car-free with a shuttle?",
+    "minus": "keep free access for all vehicles",
+    "plus": "fully car-free with shuttle"
+  },
+  "rounds": 8,
+  "phases": [
+    {
+      "fromRound": 1,
+      "status": "admission"
+    },
+    {
+      "fromRound": 4,
+      "status": "discussion"
+    },
+    {
+      "fromRound": 6,
+      "status": "voting"
+    }
+  ],
+  "events": [
+    {
+      "round": 2,
+      "text": "(Fictional scenario event) A child was nearly hit by a motorbike near the Town Hall yesterday."
+    },
+    {
+      "round": 5,
+      "text": "(Fictional scenario event) The shuttle would need 6 drivers; nobody knows yet who pays them."
+    }
+  ],
+  "initialPositions": {
+    "nandini": 0.3,
+    "karthik": 0.2,
+    "lena": 0.9,
+    "gopal": -0.5,
+    "claire": 0.6,
+    "kiran": 0.1,
+    "kavitha": -0.3,
+    "joost": 0.6,
+    "yuki": 0.5,
+    "marco": -0.9,
+    "saroja": 0.2,
+    "sam": -0.2
+  }
+}

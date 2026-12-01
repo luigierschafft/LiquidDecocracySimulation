@@ -1,0 +1,111 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { OfflineBrain } from '../src/brain/offline'
+import { parseDecision } from '../src/brain/llm'
+import { renderSystem, renderUser } from '../src/brain/prompt'
+import { loadPersonas, loadScenario, selectPersonas } from '../src/load'
+import { RunLog } from '../src/log'
+import { buildReport } from '../src/report'
+import { Rng } from '../src/rng'
+import { runSimulation } from '../src/runner'
+import { buildView, resolveAction } from '../src/view'
+import { MemoryWorld } from '../src/world/memory'
+
+const personas = loadPersonas()
+const scenario = loadScenario('wasser', personas)
+
+test('all persona and scenario files are valid', () => {
+  assert.ok(personas.length >= 10)
+  assert.doesNotThrow(() => loadScenario('mobilitaet', personas))
+})
+
+test('full offline run works and produces a report', async () => {
+  const log = new RunLog(null, true)
+  const result = await runSimulation({
+    world: new MemoryWorld(),
+    brain: new OfflineBrain(1),
+    personas,
+    scenario,
+    rounds: scenario.rounds,
+    seed: 1,
+    log,
+  })
+  const actions = log.events.filter((e) => e.kind === 'action')
+  assert.ok(actions.length > 30, `expected many actions, got ${actions.length}`)
+  assert.ok(actions.every((a) => a.kind === 'action' && a.outcome.ok), 'memory world should accept all actions')
+  assert.equal(result.finalSnapshot.topic.status, 'voting')
+  const report = buildReport({ scenario, personas, events: log.events, states: result.states, snapshot: result.finalSnapshot, memberIds: result.memberIds })
+  assert.match(report, /# Simulationsbericht/)
+  assert.match(report, /## 6\. Delegation/)
+})
+
+test('same seed → same offline run', async () => {
+  const run = async () => {
+    const log = new RunLog(null, true)
+    await runSimulation({ world: new MemoryWorld(), brain: new OfflineBrain(5), personas, scenario, rounds: 4, seed: 5, log })
+    return log.events.filter((e) => e.kind === 'action').map((e) => (e.kind === 'action' ? e.summary : ''))
+  }
+  assert.deepEqual(await run(), await run())
+})
+
+test('delegated proposal votes are counted in the memory world', async () => {
+  const world = new MemoryWorld()
+  const two = selectPersonas(personas, scenario, ['sam', 'joost'])
+  const prepared = await world.prepare(two, scenario)
+  await world.setStatus('discussion')
+  const p = await world.act('karthik', { type: 'proposal', text: 'Pilot meters in two settlements' })
+  await world.act('sam', { type: 'delegate', toMemberId: prepared.memberIds.joost })
+  const vote = await world.act('joost', { type: 'vote_proposal', proposalId: p.createdId!, vote: 'approve' })
+  assert.equal(vote.proxied, 1)
+  const snap = await world.snapshot()
+  assert.deepEqual(
+    snap.proposals[0].votes.map((v) => [v.userId === prepared.memberIds.sam, v.isProxy]).sort(),
+    [[false, false], [true, true]]
+  )
+})
+
+test('persona view hides flagged posts of others and limits attention', async () => {
+  const world = new MemoryWorld()
+  const prepared = await world.prepare(personas, scenario)
+  for (let i = 0; i < 12; i++) await world.act('lena', { type: 'statement', text: `Statement ${i}` })
+  const snap = await world.snapshot()
+  snap.statements[0].moderationStatus = 'pending'
+  const nandini = personas.find((p) => p.id === 'nandini')!
+  const view = buildView(snap, nandini, prepared.memberIds.nandini, 1, new Rng(1))
+  assert.ok(view.statements.length <= nandini.attention)
+  assert.equal(view.totalStatements, 11)
+  assert.ok(!view.statements.some((s) => s.id === snap.statements[0].id))
+})
+
+test('invalid actions from the AI are rejected with a clear reason', async () => {
+  const world = new MemoryWorld()
+  const prepared = await world.prepare(personas, scenario)
+  await world.act('lena', { type: 'statement', text: 'Meters now!' })
+  const snap = await world.snapshot()
+  const me = prepared.memberIds.marco
+  const view = buildView(snap, personas.find((p) => p.id === 'marco')!, me, 1, new Rng(1))
+  assert.ok('problem' in resolveAction({ type: 'vote_proposal', target: 'P1', vote: 'approve' }, view, me))
+  assert.ok('problem' in resolveAction({ type: 'argument', target: 'S99', stance: 'pro', text: 'x' }, view, me))
+  assert.ok('problem' in resolveAction({ type: 'rate', target: 'S1', value: 42 }, view, me))
+  const ok = resolveAction({ type: 'argument', target: 's1', stance: 'contra', text: 'Mamma mia ' + 'x'.repeat(400) }, view, me)
+  assert.ok('action' in ok && ok.action.type === 'argument' && ok.action.text.length <= 300)
+})
+
+test('LLM answers are parsed robustly', () => {
+  const good = parseDecision('```json\n{"thought":"hm","actions":[{"type":"rate","target":"S1","value":7}],"position":0.4,"confusion":""}\n```')
+  assert.ok(good.ok && good.decision.actions.length === 1 && good.decision.position === 0.4 && good.decision.confusion === null)
+  assert.ok(!parseDecision('I think I will vote yes').ok)
+  assert.ok(!parseDecision('{"actions":"none"}').ok)
+})
+
+test('prompts contain persona card and screen', async () => {
+  const world = new MemoryWorld()
+  const prepared = await world.prepare(personas, scenario)
+  const persona = personas.find((p) => p.id === 'marco')!
+  const view = buildView(await world.snapshot(), persona, prepared.memberIds.marco, 1, new Rng(1))
+  const input = { persona, personaNames: { gopal: 'Gopal', lena: 'Lena', joost: 'Joost' }, scenario, view, memory: [], position: -0.9, news: [] }
+  assert.match(renderSystem(input), /Marco, 50/)
+  assert.match(renderSystem(input), /provoking/)
+  assert.match(renderUser(input), /strongly against/)
+  assert.match(renderUser(input), /no statements yet/)
+})

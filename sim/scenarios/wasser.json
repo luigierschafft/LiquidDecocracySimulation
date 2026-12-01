@@ -1,0 +1,56 @@
+{
+  "id": "wasser",
+  "title": "Water meters and a fair-use water budget for every household",
+  "description": "Groundwater on the plateau keeps falling. Should every household get a water meter and a monthly fair-use budget, with higher contributions for use above the budget?",
+  "scope": "Household water use in Auroville settlements. Not part of this topic: farm irrigation and the water supply of the neighbouring villages (separate topics).",
+  "area": "Water Management",
+  "initiator": "karthik",
+  "axis": {
+    "question": "Should household water use be measured and limited?",
+    "minus": "no meters, saving stays voluntary",
+    "plus": "mandatory meters with strict budgets"
+  },
+  "rounds": 12,
+  "phases": [
+    {
+      "fromRound": 1,
+      "status": "admission"
+    },
+    {
+      "fromRound": 6,
+      "status": "discussion"
+    },
+    {
+      "fromRound": 9,
+      "status": "voting"
+    }
+  ],
+  "events": [
+    {
+      "round": 3,
+      "text": "(Fictional scenario event) At the weekly community meeting the water team said that two wells in the north have turned brackish."
+    },
+    {
+      "round": 7,
+      "text": "(Fictional scenario event) The water team estimates meters at about 4,500 rupees per household; a donor might cover half."
+    },
+    {
+      "round": 10,
+      "text": "(Fictional scenario event) A rumour spreads that meter data could be used to judge people's lifestyle."
+    }
+  ],
+  "initialPositions": {
+    "nandini": -0.2,
+    "karthik": 0.8,
+    "lena": 0.6,
+    "gopal": -0.6,
+    "claire": 0.2,
+    "kiran": -0.4,
+    "kavitha": 0.3,
+    "joost": 0.5,
+    "yuki": 0.6,
+    "marco": -0.9,
+    "saroja": 0.0,
+    "sam": 0.1
+  }
+}
