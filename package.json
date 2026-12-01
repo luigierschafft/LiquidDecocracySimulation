@@ -17,7 +17,8 @@
     "sim:typecheck": "tsc -p sim/tsconfig.json",
     "sim:local:up": "bash sim/local-supabase/up.sh",
     "sim:local:down": "docker compose -f sim/local-supabase/docker-compose.yml --env-file sim/local-supabase/local.env down",
-    "sim:local:reset": "docker compose -f sim/local-supabase/docker-compose.yml --env-file sim/local-supabase/local.env down -v && bash sim/local-supabase/up.sh"
+    "sim:local:reset": "docker compose -f sim/local-supabase/docker-compose.yml --env-file sim/local-supabase/local.env down -v && bash sim/local-supabase/up.sh",
+    "sim:lab": "tsx sim/src/cli.ts lab"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.82.0",

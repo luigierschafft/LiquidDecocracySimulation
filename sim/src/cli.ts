@@ -8,6 +8,7 @@ import { ConfigError, SIM_DIR, loadConfig } from './env'
 import { listScenarios, loadPersonas, loadScenario, selectPersonas } from './load'
 import { RunLog, type SimEvent } from './log'
 import { buildReport } from './report'
+import { runLab, writeLabReport } from './lab'
 import { seedFromString } from './rng'
 import { runSimulation } from './runner'
 import { MemoryWorld } from './world/memory'
@@ -18,7 +19,9 @@ Agora Persona-Simulation
 
   npm run sim:offline                 Ausprobieren ohne Datenbank und ohne KI
   npm run sim:check                   Bug- & Sicherheits-Check gegen deine Test-Datenbank
-  npm run sim:run                     Personas benutzen die Plattform (Test-Datenbank + Groq)
+  npm run sim:run                     Personas spielen ein Szenario durch (ein Thema, feste Phasen)
+  npm run sim:lab                     Bots leben auf der Plattform "Persona Lab" (mehrere Themen)
+  npm run sim:lab -- --live 30        …und machen alle 30 Minuten weiter, bis Strg+C
   npm run sim:interview -- <id> "…"   Eine Persona zum letzten Lauf befragen
   npm run sim:cleanup                 Alle Bot-Konten und ihre Topics löschen
 
@@ -113,6 +116,35 @@ async function cmdRun(flags: Record<string, string | boolean>, offline: boolean)
   }
 }
 
+async function cmdLab(flags: Record<string, string | boolean>, offline: boolean) {
+  const noLlm = offline || flags['no-llm'] === true
+  const cfg = offline ? null : loadConfig({ supabase: true, llm: !noLlm })
+  if (cfg && !process.env.SIM_PLATFORM_SLUG) cfg.platformSlug = 'lab'
+  const all = loadPersonas()
+  const filter = typeof flags.personas === 'string' ? flags.personas.split(',').map((s) => s.trim()) : undefined
+  const personas = filter ? all.filter((p) => filter.includes(p.id)) : all
+  const liveMinutes = flags.live === true ? 30 : flags.live ? Number(flags.live) : 0
+  const rounds = flags.rounds ? Number(flags.rounds) : liveMinutes ? Number.POSITIVE_INFINITY : 5
+  const seed = flags.seed ? Number(flags.seed) : seedFromString(new Date().toISOString())
+  const brain: Brain = noLlm ? new OfflineBrain(seed) : new GroqBrain(cfg!.groqApiKey!, cfg!.model)
+  const world = offline ? new MemoryWorld() : new SupabaseWorld(cfg!)
+  const dir = runDirName(offline ? 'lab_offline' : 'lab')
+  const log = new RunLog(dir)
+  await runLab({
+    world,
+    brain,
+    personas,
+    rounds,
+    seed,
+    log,
+    delayMs: flags.delay ? Number(flags.delay) : 0,
+    liveIntervalMs: liveMinutes ? liveMinutes * 60_000 : undefined,
+    onRound: () => writeLabReport(dir, personas, log.events),
+  })
+  console.log(`\n✓ Fertig. Bericht: ${path.relative(process.cwd(), dir)}/bericht.md`)
+  if (cfg) console.log(`  In der App: Plattform "${cfg.platformSlug}" wählen.`)
+}
+
 async function cmdInterview(positional: string[]) {
   const [personaId, ...rest] = positional
   const question = rest.join(' ').trim()
@@ -177,6 +209,8 @@ async function main() {
       return cmdRun(flags, false)
     case 'offline':
       return cmdRun(flags, true)
+    case 'lab':
+      return cmdLab(flags, flags.offline === true)
     case 'check': {
       const ok = await runChecks(loadConfig({ supabase: true, llm: false }))
       if (!ok) process.exitCode = 1

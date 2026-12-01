@@ -1,4 +1,4 @@
-import { ARGUMENT_MAX, PROPOSAL_MAX, STATEMENT_MAX, type ActionType, type IssueStatus, type Persona } from '../types'
+import { ARGUMENT_MAX, PROPOSAL_MAX, STATEMENT_MAX, TOPIC_DESCRIPTION_MAX, TOPIC_TITLE_MAX, type ActionType, type IssueStatus, type Persona } from '../types'
 import type { BrainInput } from './types'
 import type { PersonaView } from '../view'
 
@@ -32,6 +32,7 @@ const ACTION_HELP: Record<ActionType, string> = {
   vote_proposal: `{"type":"vote_proposal","target":"P1","vote":"approve|abstain|disapprove|strong_disapproval"}`,
   delegate: `{"type":"delegate","to":"M1"}  (this person then votes for you on this topic)`,
   revoke_delegation: `{"type":"revoke_delegation"}`,
+  topic: `{"type":"topic","title":"<new discussion topic, max ${TOPIC_TITLE_MAX} characters>","description":"<what should be discussed and why, max ${TOPIC_DESCRIPTION_MAX} characters>"}  (only if something really matters to you and no open topic covers it; at most one new topic per day for the whole community)`,
 }
 
 function stubbornWords(s: number) {
@@ -51,13 +52,13 @@ function positionWords(p: number) {
 
 export function renderSystem(input: BrainInput): string {
   const { persona } = input
-  const names = (ids: string[]) => ids.map((id) => input.personaNames[id] ?? id).join(', ') || 'nobody in particular'
+  const names = (ids: string[]) => ids.map((id) => `"${input.personaNames[id] ?? id}"`).join(', ') || 'nobody in particular'
   return [
     'You are role-playing one real person who uses "Autopoietic Agora", the online decision platform of the Auroville community in South India.',
     'You are NOT an assistant and you are not here to help anyone. You have your own life and spend a few minutes on the platform.',
     '',
     'WHO YOU ARE',
-    `Name: ${persona.name}, ${persona.age}`,
+    `Name: ${persona.name}, ${persona.age}. On the platform others do not see your name, only your role "${persona.label}". Never sign with your name.`,
     `Role: ${persona.role}`,
     `Background: ${persona.background}`,
     `Values: ${persona.values.join(', ') || '—'}`,
@@ -132,14 +133,20 @@ function renderScreen(view: PersonaView): string {
 }
 
 export function renderUser(input: BrainInput): string {
-  const { view, scenario, persona } = input
+  const { view, axis, persona } = input
   const lines: string[] = []
   lines.push(`ROUND ${view.round} — phase "${view.phaseLabel}": ${PHASE_HINT[view.phase]}.`)
   lines.push('')
   lines.push(`TOPIC: ${view.topic.title}`)
   lines.push(view.topic.description)
-  lines.push(`The question behind it: ${scenario.axis.question} (-1 = ${scenario.axis.minus}, +1 = ${scenario.axis.plus})`)
-  lines.push(`Your current position: ${input.position.toFixed(1)} (${positionWords(input.position)})`)
+  if (axis) {
+    lines.push(`The question behind it: ${axis.question} (-1 = ${axis.minus}, +1 = ${axis.plus})`)
+    lines.push(`Your current position: ${input.position.toFixed(1)} (${positionWords(input.position)})`)
+  }
+  if (input.otherTopics && input.otherTopics.length) {
+    lines.push('')
+    lines.push(`OTHER OPEN TOPICS ON THE PLATFORM: ${input.otherTopics.map((t) => `"${t}"`).join(' · ')}`)
+  }
   lines.push('')
   lines.push('NEWS YOU HEARD SINCE YOUR LAST VISIT:')
   lines.push(...(input.news.length ? input.news.map((n) => `- ${n}`) : ['- nothing new']))
@@ -161,7 +168,9 @@ export function renderUser(input: BrainInput): string {
   lines.push('')
   lines.push('Answer with JSON only:')
   lines.push(
-    '{"thought":"<1-2 sentences, your inner voice>","actions":[ ... ],"position":<your position -1..1 after this visit>,"confusion":"<what confused you about the platform, or empty>"}'
+    axis
+      ? '{"thought":"<1-2 sentences, your inner voice>","actions":[ ... ],"position":<your position -1..1 after this visit>,"confusion":"<what confused you about the platform, or empty>"}'
+      : '{"thought":"<1-2 sentences, your inner voice>","actions":[ ... ],"confusion":"<what confused you about the platform, or empty>"}'
   )
   return lines.join('\n')
 }

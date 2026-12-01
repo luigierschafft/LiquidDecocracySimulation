@@ -61,6 +61,8 @@ export function describeAction(a: ResolvedAction, view: PersonaView, names: (id:
       return `delegiert an ${names(a.toMemberId)}`
     case 'revoke_delegation':
       return 'nimmt Delegation zurück'
+    case 'topic':
+      return `eröffnet neues Thema ${quote(a.title, 80)}`
   }
 }
 
@@ -83,7 +85,7 @@ export async function runSimulation(opts: RunOptions): Promise<RunResult> {
   const { world, brain, personas, scenario, log } = opts
   const rng = new Rng(opts.seed)
   const prepared = await world.prepare(personas, scenario)
-  const personaNames = Object.fromEntries(personas.map((p) => [p.id, p.name]))
+  const personaNames = Object.fromEntries(personas.map((p) => [p.id, p.label]))
 
   log.emit(
     {
@@ -139,7 +141,7 @@ export async function runSimulation(opts: RunOptions): Promise<RunResult> {
       const news = scenario.events.filter((e) => e.round > state.lastVisitRound && e.round <= round).map((e) => e.text)
       const position = state.positions[state.positions.length - 1]
 
-      const decision = await brain.decide({ persona, personaNames, scenario, view, memory: state.memory, position, news })
+      const decision = await brain.decide({ persona, personaNames, axis: scenario.axis, view, memory: state.memory, position, news })
       state.lastVisitRound = round
       if (decision.position !== null) state.positions.push(Math.max(-1, Math.min(1, decision.position)))
       log.emit(
@@ -212,5 +214,7 @@ function englishSummary(a: ResolvedAction, view: PersonaView, names: (id: string
       return `delegated your vote on this topic to ${names(a.toMemberId)}`
     case 'revoke_delegation':
       return 'revoked your delegation'
+    case 'topic':
+      return `opened the new topic ${quote(a.title, 100)}`
   }
 }

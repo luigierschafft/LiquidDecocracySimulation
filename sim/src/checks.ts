@@ -31,9 +31,9 @@ export async function runChecks(cfg: SimConfig): Promise<boolean> {
   if (!platform) throw new Error(`Plattform "${cfg.platformSlug}" fehlt`)
 
   console.log('Lege Testkonten an …')
-  const alice = await ensureBotAccount(cfg, admin, platform.id, { id: 'check-alice', name: 'Check Alice', role: 'temporary check account' })
-  const bob = await ensureBotAccount(cfg, admin, platform.id, { id: 'check-bob', name: 'Check Bob', role: 'temporary check account' })
-  const carol = await ensureBotAccount(cfg, admin, platform.id, { id: 'check-carol', name: 'Check Carol', role: 'temporary check account' })
+  const alice = await ensureBotAccount(cfg, admin, platform.id, { id: 'check-alice', name: 'Check Alice', label: 'Check Alice', role: 'temporary check account' })
+  const bob = await ensureBotAccount(cfg, admin, platform.id, { id: 'check-bob', name: 'Check Bob', label: 'Check Bob', role: 'temporary check account' })
+  const carol = await ensureBotAccount(cfg, admin, platform.id, { id: 'check-carol', name: 'Check Carol', label: 'Check Carol', role: 'temporary check account' })
   await admin.from('member').update({ is_admin: true }).eq('id', carol.id)
 
   const { data: area } = await admin.from('area').select('id').limit(1).maybeSingle()
@@ -191,6 +191,30 @@ export async function runChecks(cfg: SimConfig): Promise<boolean> {
       name: 'Admin sieht gemeldete Statements (Moderation)',
       shouldWork: true,
       run: async () => worked(await carol.client.from('ev_statements').select('id').eq('id', ctx.pendingId ?? ''), true),
+    },
+    {
+      name: 'Mitglied ändert Plattform-Einstellungen',
+      shouldWork: false,
+      run: async () => worked(await B.from('platform').update({ is_invite_only: false }).eq('id', platform.id).select('id'), true),
+    },
+    {
+      name: 'Mitglied macht sich zum Plattform-Admin',
+      shouldWork: false,
+      run: async () => worked(await B.from('platform_member').update({ role: 'admin' }).eq('platform_id', platform.id).eq('user_id', bob.id).select('id'), true),
+    },
+    {
+      name: 'Mitglied ändert App-Einstellungen oder Module',
+      shouldWork: false,
+      run: async () => {
+        const a = await B.from('app_settings').update({ key: 'x' }).neq('key', '___').select()
+        const m = await B.from('module').update({ admin_enabled: false }).neq('key', '___').select()
+        return { worked: worked(a, true).worked || worked(m, true).worked }
+      },
+    },
+    {
+      name: 'Mitglied ändert Phase eines Topics',
+      shouldWork: false,
+      run: async () => worked(await A.from('issue').update({ status: 'voting' }).eq('id', ctx.issueId ?? '').select('id'), true),
     },
     {
       name: 'Anonyme Besucher lesen E-Mail-Adressen aller Mitglieder',

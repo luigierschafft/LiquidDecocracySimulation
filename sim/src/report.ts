@@ -21,9 +21,9 @@ export function buildReport(input: {
   const nameOf = (memberId: string) => {
     const pid = personaOfMember.get(memberId)
     const p = pid ? personas.find((x) => x.id === pid) : undefined
-    return p?.name ?? snap.members.find((m) => m.id === memberId)?.name ?? 'Mensch/unbekannt'
+    return p?.label ?? snap.members.find((m) => m.id === memberId)?.name ?? 'Mensch/unbekannt'
   }
-  const pname = (pid: string) => personas.find((p) => p.id === pid)?.name ?? pid
+  const pname = (pid: string) => personas.find((p) => p.id === pid)?.label ?? pid
   const L: string[] = []
 
   L.push(`# Simulationsbericht: ${scenario.title}`)
@@ -104,7 +104,7 @@ export function buildReport(input: {
     const mine = actions.filter((a) => a.persona === p.id && a.outcome.ok)
     const n = (...types: string[]) => mine.filter((a) => types.includes(a.action.type)).length
     L.push(
-      `| ${p.name} | ${esc(p.role)} | ${states[p.id]?.activeRounds ?? 0} | ${n('statement')} | ${n('argument', 'proposal_argument')} | ${n('rate')} | ${n('vote_statement', 'vote_proposal')} | ${n('proposal', 'improvement')} | ${n('delegate')} |`
+      `| ${p.label} | ${esc(p.role)} | ${states[p.id]?.activeRounds ?? 0} | ${n('statement')} | ${n('argument', 'proposal_argument')} | ${n('rate')} | ${n('vote_statement', 'vote_proposal')} | ${n('proposal', 'improvement')} | ${n('delegate')} |`
     )
   }
   const writers = personas.filter((p) => actions.some((a) => a.persona === p.id && ['statement', 'argument', 'proposal'].includes(a.action.type)))
@@ -222,7 +222,7 @@ export function buildReport(input: {
     const first = pos[0]
     const last = pos[pos.length - 1]
     const arrow = Math.abs(last - first) < 0.15 ? '→ gleich' : last > first ? '↗ mehr dafür' : '↘ mehr dagegen'
-    L.push(`| ${p.name} | ${fmtPos(first)} | ${fmtPos(last)} | ${arrow} (${pos.map(fmtPos).join(' ')}) |`)
+    L.push(`| ${p.label} | ${fmtPos(first)} | ${fmtPos(last)} | ${arrow} (${pos.map(fmtPos).join(' ')}) |`)
   }
   L.push('')
 

@@ -16,9 +16,10 @@ export type SimEvent =
       confusion: string | null
       error?: string
       rawActions: number
+      topic?: string
     }
   | { kind: 'invalid_action'; round: number; persona: string; problem: string; raw: unknown }
-  | { kind: 'action'; round: number; persona: string; action: ResolvedAction; summary: string; outcome: ActionOutcome; note?: string }
+  | { kind: 'action'; round: number; persona: string; action: ResolvedAction; summary: string; outcome: ActionOutcome; note?: string; topic?: string }
   | { kind: 'round_end'; round: number; active: number; actions: number }
   | { kind: 'run_end'; at: string; usage: { calls: number; promptTokens: number; completionTokens: number } }
 

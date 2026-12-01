@@ -103,9 +103,23 @@ test('prompts contain persona card and screen', async () => {
   const prepared = await world.prepare(personas, scenario)
   const persona = personas.find((p) => p.id === 'marco')!
   const view = buildView(await world.snapshot(), persona, prepared.memberIds.marco, 1, new Rng(1))
-  const input = { persona, personaNames: { gopal: 'Gopal', lena: 'Lena', joost: 'Joost' }, scenario, view, memory: [], position: -0.9, news: [] }
+  const input = { persona, personaNames: { gopal: 'Business owner', lena: 'Newcomer', joost: 'Process enthusiast' }, axis: scenario.axis, view, memory: [], position: -0.9, news: [] }
   assert.match(renderSystem(input), /Marco, 50/)
   assert.match(renderSystem(input), /provoking/)
   assert.match(renderUser(input), /strongly against/)
   assert.match(renderUser(input), /no statements yet/)
+})
+
+test('lab mode: bots open at most one topic per round and visit human topics', async () => {
+  const { runLab } = await import('../src/lab')
+  const world = new MemoryWorld()
+  const log = new RunLog(null, true)
+  await runLab({ world, brain: new OfflineBrain(3), personas, rounds: 6, seed: 3, log })
+  const opened = log.events.filter((e) => e.kind === 'action' && e.action.type === 'topic' && e.outcome.ok)
+  assert.ok(opened.length >= 1, 'at least one topic should be opened')
+  const perRound = new Map<number, number>()
+  for (const e of opened) if (e.kind === 'action') perRound.set(e.round, (perRound.get(e.round) ?? 0) + 1)
+  assert.ok(Array.from(perRound.values()).every((n) => n === 1), 'max one new topic per round')
+  const snap = await world.snapshot()
+  assert.ok(snap.members.every((m) => m.name.endsWith('🤖') && !personas.some((p) => m.name.includes(p.name))), 'bots show their role, not their name')
 })

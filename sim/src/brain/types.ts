@@ -4,8 +4,11 @@ import type { PersonaView, RawAction } from '../view'
 export interface BrainInput {
   persona: Persona
   personaNames: Record<string, string>
-  scenario: Scenario
+  /** The question behind the topic (scenario mode); null in lab mode */
+  axis: Scenario['axis'] | null
   view: PersonaView
+  /** Titles of other open topics (lab mode), so nobody opens a duplicate */
+  otherTopics?: string[]
   /** Short lines about what this persona did before */
   memory: string[]
   /** Position on the scenario axis, -1 … +1 */

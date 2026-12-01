@@ -4,7 +4,10 @@ import { z } from 'zod'
 
 export const PersonaSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9-]*$/, 'nur Kleinbuchstaben, Zahlen und Bindestriche'),
+  /** Internal first name (used in the prompt so the persona has an identity) */
   name: z.string().min(1),
+  /** What other people see on the platform instead of a name, e.g. "Newcomer" */
+  label: z.string().min(1).max(40),
   age: z.number().int().min(14).max(110),
   /** One line: who they are in the community */
   role: z.string().min(1),
@@ -82,6 +85,8 @@ export type Scenario = z.infer<typeof ScenarioSchema>
 export const STATEMENT_MAX = 200
 export const ARGUMENT_MAX = 300
 export const PROPOSAL_MAX = 600
+export const TOPIC_TITLE_MAX = 120
+export const TOPIC_DESCRIPTION_MAX = 600
 
 export const PROPOSAL_VOTES = ['approve', 'abstain', 'disapprove', 'strong_disapproval'] as const
 export type ProposalVote = (typeof PROPOSAL_VOTES)[number]
@@ -106,6 +111,7 @@ export type ResolvedAction =
   | { type: 'vote_proposal'; proposalId: string; vote: ProposalVote }
   | { type: 'delegate'; toMemberId: string }
   | { type: 'revoke_delegation' }
+  | { type: 'topic'; title: string; description: string }
 
 export type ActionType = ResolvedAction['type']
 
@@ -214,6 +220,17 @@ export interface WorldSnapshot {
   delegations: DelegationInfo[]
 }
 
+export interface TopicListItem {
+  id: string
+  title: string
+  description: string
+  status: IssueStatus
+  authorId: string
+  createdAt: string
+  /** Opened by a bot persona (not by a human) */
+  byBot: boolean
+}
+
 export interface PreparedWorld {
   topicId: string
   memberIds: Record<string, string>
@@ -226,4 +243,12 @@ export interface World {
   snapshot(): Promise<WorldSnapshot>
   act(personaId: string, action: ResolvedAction): Promise<ActionOutcome>
   setStatus(status: IssueStatus): Promise<void>
+  /** Lab mode: accounts only, no scenario topic */
+  prepareAccounts(personas: Persona[]): Promise<PreparedWorld>
+  /** Open topics on the platform (lab mode) */
+  listTopics(): Promise<TopicListItem[]>
+  /** Switch the topic that snapshot/act/setStatus work on */
+  useTopic(topicId: string): void
+  /** How many topics bots opened since this time (ISO) */
+  botTopicsSince(sinceIso: string): Promise<number>
 }

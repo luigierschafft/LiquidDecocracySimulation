@@ -7,6 +7,8 @@ import {
   STATEMENT_MAX,
   STATEMENT_VOTES,
   STATUS_LABEL,
+  TOPIC_DESCRIPTION_MAX,
+  TOPIC_TITLE_MAX,
   type ActionType,
   type IssueStatus,
   type Persona,
@@ -268,6 +270,8 @@ export interface RawAction {
   vote?: unknown
   value?: unknown
   text?: unknown
+  title?: unknown
+  description?: unknown
 }
 
 export type Resolution = { action: ResolvedAction; note?: string } | { problem: string }
@@ -355,6 +359,13 @@ export function resolveAction(raw: RawAction, view: PersonaView, me: string): Re
       if (!member || member.kind !== 'member') return { problem: `Delegations-Ziel "${ref}" ist kein Mitglied` }
       if (member.id === me) return { problem: 'Delegation an sich selbst' }
       return { action: { type, toMemberId: member.id } }
+    }
+    case 'topic': {
+      const title = cleanText(raw.title, TOPIC_TITLE_MAX)
+      const description = cleanText(raw.description ?? raw.text, TOPIC_DESCRIPTION_MAX)
+      if (!title || title.text.length < 5) return { problem: 'Neues Thema ohne richtigen Titel' }
+      if (!description || description.text.length < 10) return { problem: 'Neues Thema ohne Beschreibung' }
+      return { action: { type, title: title.text, description: description.text } }
     }
     case 'revoke_delegation':
       if (!view.myDelegation) return { problem: 'Keine Delegation zum Zurücknehmen' }

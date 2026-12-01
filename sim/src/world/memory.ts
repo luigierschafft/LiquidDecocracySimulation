@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { findProxyDelegators, type DelegationEdge } from '../../../lib/delegation/resolveProxy'
 import type {
+  TopicListItem,
   ActionOutcome,
   IssueStatus,
   Persona,
@@ -18,6 +19,8 @@ import type {
 export class MemoryWorld implements World {
   readonly kind = 'memory' as const
   private state!: WorldSnapshot
+  /** All topics; `state` is the current one. Members and delegations are shared. */
+  private topics = new Map<string, WorldSnapshot & { authorId: string; createdAt: string }>()
   private memberOf = new Map<string, string>()
   private clock = Date.parse('2026-01-01T08:00:00Z')
 
@@ -26,17 +29,54 @@ export class MemoryWorld implements World {
     return new Date(this.clock).toISOString()
   }
 
-  async prepare(personas: Persona[], scenario: Scenario): Promise<PreparedWorld> {
+  private members: WorldSnapshot['members'] = []
+  private delegations: WorldSnapshot['delegations'] = []
+
+  async prepareAccounts(personas: Persona[]): Promise<PreparedWorld> {
     for (const p of personas) this.memberOf.set(p.id, randomUUID())
-    const topicId = randomUUID()
-    this.state = {
-      topic: { id: topicId, title: scenario.title, description: scenario.description, status: 'admission', areaId: 'area-1' },
-      members: personas.map((p) => ({ id: this.memberOf.get(p.id)!, name: p.name, personaId: p.id })),
+    this.members = personas.map((p) => ({ id: this.memberOf.get(p.id)!, name: `${p.label} 🤖`, personaId: p.id }))
+    return { topicId: '', memberIds: Object.fromEntries(this.memberOf), description: `Speicher-Welt (offline), ${personas.length} Personas` }
+  }
+
+  private createTopic(title: string, description: string, authorId: string): string {
+    const id = randomUUID()
+    const t = {
+      topic: { id, title, description, status: 'admission' as IssueStatus, areaId: 'area-1' },
+      members: this.members,
       statements: [],
       nodes: [],
       proposals: [],
-      delegations: [],
+      delegations: this.delegations,
+      authorId,
+      createdAt: this.now(),
     }
+    this.topics.set(id, t)
+    return id
+  }
+
+  async listTopics(): Promise<TopicListItem[]> {
+    const bots = new Set(this.memberOf.values())
+    return Array.from(this.topics.values())
+      .filter((t) => t.topic.status !== 'closed')
+      .map((t) => ({ id: t.topic.id, title: t.topic.title, description: t.topic.description, status: t.topic.status, authorId: t.authorId, createdAt: t.createdAt, byBot: bots.has(t.authorId) }))
+      .reverse()
+  }
+
+  useTopic(topicId: string) {
+    const t = this.topics.get(topicId)
+    if (!t) throw new Error(`Topic ${topicId} unbekannt`)
+    this.state = t
+  }
+
+  async botTopicsSince(sinceIso: string): Promise<number> {
+    const bots = new Set(this.memberOf.values())
+    return Array.from(this.topics.values()).filter((t) => bots.has(t.authorId) && t.createdAt >= sinceIso).length
+  }
+
+  async prepare(personas: Persona[], scenario: Scenario): Promise<PreparedWorld> {
+    await this.prepareAccounts(personas)
+    const topicId = this.createTopic(scenario.title, scenario.description, this.memberOf.get(scenario.initiator)!)
+    this.useTopic(topicId)
     return {
       topicId,
       memberIds: Object.fromEntries(this.memberOf),
@@ -45,7 +85,8 @@ export class MemoryWorld implements World {
   }
 
   async snapshot(): Promise<WorldSnapshot> {
-    return structuredClone(this.state)
+    const { topic, members, statements, nodes, proposals, delegations } = this.state
+    return structuredClone({ topic, members, statements, nodes, proposals, delegations })
   }
 
   async setStatus(status: IssueStatus) {
@@ -57,7 +98,7 @@ export class MemoryWorld implements World {
     directVoters: Set<string>,
     apply: (memberId: string) => void
   ): number {
-    const edges: DelegationEdge[] = this.state.delegations.map((d) => ({
+    const edges: DelegationEdge[] = this.delegations.map((d) => ({
       from_member_id: d.from,
       to_member_id: d.to,
       issue_id: d.issueId,
@@ -139,15 +180,19 @@ export class MemoryWorld implements World {
       }
       case 'delegate': {
         if (a.toMemberId === me) return { ok: false, error: 'Cannot delegate to yourself' }
-        s.delegations = s.delegations.filter((d) => !(d.from === me && d.issueId === s.topic.id))
-        s.delegations.push({ id: randomUUID(), from: me, to: a.toMemberId, issueId: s.topic.id, areaId: null, unitId: null })
+        const old = this.delegations.findIndex((d) => d.from === me && d.issueId === s.topic.id)
+        if (old >= 0) this.delegations.splice(old, 1)
+        this.delegations.push({ id: randomUUID(), from: me, to: a.toMemberId, issueId: s.topic.id, areaId: null, unitId: null })
         return { ok: true }
       }
       case 'revoke_delegation': {
-        const before = s.delegations.length
-        s.delegations = s.delegations.filter((d) => !(d.from === me && d.issueId === s.topic.id))
-        return before === s.delegations.length ? { ok: false, error: 'keine Delegation vorhanden' } : { ok: true }
+        const i = this.delegations.findIndex((d) => d.from === me && d.issueId === s.topic.id)
+        if (i < 0) return { ok: false, error: 'keine Delegation vorhanden' }
+        this.delegations.splice(i, 1)
+        return { ok: true }
       }
+      case 'topic':
+        return { ok: true, createdId: this.createTopic(a.title, a.description, me) }
     }
   }
 }

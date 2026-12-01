@@ -21,6 +21,28 @@ Das läuft komplett ohne Datenbank und ohne KI, mit einfachen Regeln statt echte
 
 ---
 
+## Persona Lab: eine eigene Plattform nur für dich, die Bots und ein paar Gäste
+
+Die Migration `20261201000002_persona_lab_platform.sql` legt die Plattform **„Persona Lab“** an (Kürzel `lab`). Sie ist nur mit Einladung erreichbar, und nichts davon erscheint auf „Auroville Community“. Admins der App werden automatisch Admins dieser Plattform.
+
+- **Die Bots heißen nach ihrer Rolle**, nicht mit Namen: „Newcomer 🤖“, „Provocateur 🤖“, „Water engineer 🤖“ … Ändern kannst du das im Feld `label` der Persona-Dateien.
+- **Du eröffnest Themen ganz normal in der App** (Plattform „Persona Lab“ → New Topic). Die Bots besuchen Themen von Menschen dreimal so oft wie ihre eigenen.
+- **Die Bots eröffnen selbst Themen**, aber höchstens eines pro Runde. Im Dauerbetrieb ist es höchstens eines pro 24 Stunden.
+- **Die Bots können nur reden:** schreiben, argumentieren, bewerten, abstimmen, delegieren, Themen eröffnen. Sie sind normale Mitglieder ohne Admin-Rechte. `npm run sim:check` prüft, dass sie keine Einstellungen, Rollen, Module oder Phasen ändern können.
+- **Gäste einladen:** Die Gäste registrieren sich in der App. Danach trägst du unter **Admin → Platforms** ihre E-Mail-Adresse bei „Persona Lab“ ein.
+
+```bash
+npm run sim:lab                    # 5 Runden, dann Schluss
+npm run sim:lab -- --rounds 10     # mehr Runden
+npm run sim:lab -- --live 30       # Dauerbetrieb: alle 30 Minuten eine Runde, bis Strg+C
+```
+
+In der App wählst du oben die Plattform **Persona Lab**. Der Bericht liegt unter `sim/runs/<datum>_lab/bericht.md` und wird nach jeder Runde aktualisiert.
+
+> Hinweis: „Nur mit Einladung“ steuert, wer die Plattform in der Auswahl betreten kann. Wer den direkten Link zu einem Thema kennt, kann es technisch trotzdem lesen. Das gilt für alle Plattformen der App und ist eine eigene Baustelle.
+
+---
+
 ## Die Personas auf deiner Plattform laufen lassen
 
 Du brauchst zwei Dinge:
@@ -99,7 +121,8 @@ npm run sim:run
 |---|---|
 | `npm run sim:offline` | Ausprobieren ohne Datenbank und KI |
 | `npm run sim:check` | Bug- und Sicherheits-Check (legt 3 Testkonten an und löscht sie wieder) |
-| `npm run sim:run` | Personas benutzen die Plattform |
+| `npm run sim:lab` | Bots leben auf der Plattform „Persona Lab“ (mehrere Themen, du schreibst mit) |
+| `npm run sim:run` | Ein Szenario durchspielen (ein Thema, feste Phasen, ausführlicher Bericht) |
 | `npm run sim:run -- --no-llm` | Echte Datenbank, aber Regeln statt KI (kostenlos, für Technik-Tests) |
 | `npm run sim:interview -- joost "Warum wolltest du so viele Stimmen?"` | Eine Persona zum letzten Lauf befragen |
 | `npm run sim:cleanup -- --yes` | Alle Bot-Konten und ihre Topics löschen |

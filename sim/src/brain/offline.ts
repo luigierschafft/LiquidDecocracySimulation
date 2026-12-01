@@ -3,6 +3,14 @@ import type { ActionType, Persona, ProposalVote } from '../types'
 import type { RawAction } from '../view'
 import type { Brain, BrainInput, Decision } from './types'
 
+const TOPIC_IDEAS: [string, string][] = [
+  ['Shade trees along the main cycle paths', 'Cycling at noon is too hot. Should we plant shade trees along the main cycle paths?'],
+  ['A shared tool library for all settlements', 'Many households buy the same tools. A shared library could save money and space.'],
+  ['Quiet hours after 10 pm', 'Music and motorbikes late at night disturb people. Do we need agreed quiet hours?'],
+  ['More Tamil classes for newcomers', 'Newcomers rarely learn Tamil. Should learning it be part of the Newcomer process?'],
+  ['Monthly open kitchen for neighbours from the villages', 'A simple shared meal every month to meet our neighbours.'],
+]
+
 /**
  * Rule-based brain without any AI. Texts come from the personas'
  * talkingPoints. Good for testing the mechanics (free, fast, reproducible),
@@ -31,6 +39,7 @@ export class OfflineBrain implements Brain {
       vote_proposal: 8,
       delegate: 0.5,
       revoke_delegation: 0.1,
+      topic: 0.4,
     }
     if (p.behavior === 'lurker') Object.assign(w, { statement: 0.3, argument: 0.4, proposal: 0, improvement: 0.2, rate: 6 })
     if (p.behavior === 'troll') Object.assign(w, { argument: 6, statement: 3, proposal: 0.2 })
@@ -128,6 +137,12 @@ export class OfflineBrain implements Brain {
           const m = view.members.find((x) => x.trusted) ?? view.members[0]
           if (m) actions.push({ type, to: m.ref })
           delete weights.delegate
+          break
+        }
+        case 'topic': {
+          const idea = rng.pick(TOPIC_IDEAS)!
+          actions.push({ type, title: idea[0], description: idea[1] })
+          delete weights.topic
           break
         }
         case 'revoke_delegation':

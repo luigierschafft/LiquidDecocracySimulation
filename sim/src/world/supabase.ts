@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { applyProxyVotes } from '../../../lib/delegation/resolveProxy'
 import type { SimConfig } from '../env'
 import type {
+  TopicListItem,
   ActionOutcome,
   IssueStatus,
   Persona,
@@ -42,6 +43,10 @@ function fmt(error: { code?: string; message: string } | null | undefined): stri
 
 /** Refuse to fill a database that looks like the real community database. */
 export async function assertTestDatabase(cfg: SimConfig, admin: SupabaseClient) {
+  // A separate invite-only platform (e.g. "lab") keeps bots away from real
+  // discussions, so it is fine even in the real database.
+  const { data: platform } = await admin.from('platform').select('is_invite_only').eq('slug', cfg.platformSlug).maybeSingle()
+  if (platform?.is_invite_only && cfg.platformSlug !== 'auroville') return
   const { data, error } = await admin.from('member').select('email')
   if (error) {
     throw new Error(
@@ -79,7 +84,7 @@ export async function ensureBotAccount(
   cfg: SimConfig,
   admin: SupabaseClient,
   platformId: string,
-  persona: Pick<Persona, 'id' | 'name' | 'role'>
+  persona: Pick<Persona, 'id' | 'name' | 'label' | 'role'>
 ): Promise<{ id: string; client: SupabaseClient }> {
   const email = botEmail(cfg, persona.id)
   // Fresh random password per run: nothing to store, nothing to leak.
@@ -93,7 +98,7 @@ export async function ensureBotAccount(
       email,
       password,
       email_confirm: true,
-      user_metadata: { display_name: persona.name, simulated: true },
+      user_metadata: { display_name: persona.label, simulated: true },
     })
     if (error || !data.user) throw new Error(`Konto ${email} anlegen: ${error?.message}`)
     id = data.user.id
@@ -102,7 +107,7 @@ export async function ensureBotAccount(
   const { error: memberError } = await admin
     .from('member')
     .update({
-      display_name: `${persona.name} 🤖`,
+      display_name: `${persona.label} 🤖`,
       is_approved: true,
       bio: `Simulated persona (Agora Sim): ${persona.role}`,
     })
@@ -133,7 +138,7 @@ export class SupabaseWorld implements World {
     this.admin = adminClient(cfg)
   }
 
-  async prepare(personas: Persona[], scenario: Scenario): Promise<PreparedWorld> {
+  async prepareAccounts(personas: Persona[]): Promise<PreparedWorld> {
     await assertTestDatabase(this.cfg, this.admin)
 
     const { data: platform } = await this.admin.from('platform').select('id, slug').eq('slug', this.cfg.platformSlug).maybeSingle()
@@ -145,6 +150,53 @@ export class SupabaseWorld implements World {
       this.memberIds[p.id] = id
       this.clients.set(p.id, client)
     }
+    this.areaId = await this.findArea()
+    return {
+      topicId: '',
+      memberIds: { ...this.memberIds },
+      description: `Supabase ${this.cfg.supabaseUrl} · Plattform "${this.cfg.platformSlug}"`,
+    }
+  }
+
+  async listTopics(): Promise<TopicListItem[]> {
+    const { data, error } = await this.admin
+      .from('issue')
+      .select('id, title, description, status, author_id, created_at')
+      .eq('platform_id', this.platformId)
+      .not('status', 'in', '(closed,draft)')
+      .order('created_at', { ascending: false })
+      .limit(30)
+    if (error) throw new Error(`Topics lesen: ${fmt(error)}`)
+    const bots = new Set(Object.values(this.memberIds))
+    return (data ?? []).map((t) => ({
+      id: t.id,
+      title: t.title,
+      description: t.description ?? '',
+      status: t.status as IssueStatus,
+      authorId: t.author_id,
+      createdAt: t.created_at,
+      byBot: bots.has(t.author_id),
+    }))
+  }
+
+  useTopic(topicId: string) {
+    this.topicId = topicId
+  }
+
+  async botTopicsSince(sinceIso: string): Promise<number> {
+    const ids = Object.values(this.memberIds)
+    if (ids.length === 0) return 0
+    const { count } = await this.admin
+      .from('issue')
+      .select('id', { count: 'exact', head: true })
+      .eq('platform_id', this.platformId)
+      .in('author_id', ids)
+      .gte('created_at', sinceIso)
+    return count ?? 0
+  }
+
+  async prepare(personas: Persona[], scenario: Scenario): Promise<PreparedWorld> {
+    await this.prepareAccounts(personas)
 
     if (this.opts.topicId) {
       const { data: issue } = await this.admin.from('issue').select('id, area_id').eq('id', this.opts.topicId).maybeSingle()
@@ -404,6 +456,26 @@ export class SupabaseWorld implements World {
         await c.from('delegation').delete().eq('from_member_id', me).eq('issue_id', this.topicId)
         const { error } = await c.from('delegation').insert({ from_member_id: me, to_member_id: a.toMemberId, issue_id: this.topicId })
         return error ? { ok: false, error: fmt(error) } : { ok: true }
+      }
+      case 'topic': {
+        // app/proposals/new/NewProposalForm.tsx ("New Topic")
+        const { data, error } = await c
+          .from('issue')
+          .insert({
+            title: a.title,
+            description: a.description,
+            author_id: me,
+            area_id: this.areaId,
+            status: 'admission',
+            duration: '3_months',
+            closes_at: new Date(Date.now() + 90 * 24 * 3600 * 1000).toISOString(),
+            platform_id: this.platformId,
+          })
+          .select('id')
+          .single()
+        if (error) return { ok: false, error: fmt(error) }
+        await c.from('ev_topic_meta').insert({ issue_id: data.id, about: a.description, scope: a.description })
+        return { ok: true, createdId: data.id }
       }
       case 'revoke_delegation': {
         const { data, error } = await c.from('delegation').delete().eq('from_member_id', me).eq('issue_id', this.topicId).select('id')
