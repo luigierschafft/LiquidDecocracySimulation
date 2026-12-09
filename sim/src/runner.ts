@@ -63,6 +63,16 @@ export function describeAction(a: ResolvedAction, view: PersonaView, names: (id:
       return 'nimmt Delegation zurück'
     case 'topic':
       return `eröffnet neues Thema ${quote(a.title, 80)}`
+    case 'rate_argument':
+      return `bewertet Argument ${refOf(a.nodeId)} mit ${a.value}/10`
+    case 'vote_improvement':
+      return `stimmt "${a.vote}" für eine Verbesserung (${refOf(a.improvementId)})`
+    case 'start_plan':
+      return `startet Projektplan für ${quote(pText(a.proposalId), 50)}`
+    case 'plan_comment':
+      return `kommentiert den Plan: ${quote(a.text)}`
+    case 'section_suggestion':
+      return `schlägt für Plan-Abschnitt ${refOf(a.sectionId)} vor: ${quote(a.text)}`
   }
 }
 
@@ -216,5 +226,15 @@ function englishSummary(a: ResolvedAction, view: PersonaView, names: (id: string
       return 'revoked your delegation'
     case 'topic':
       return `opened the new topic ${quote(a.title, 100)}`
+    case 'rate_argument':
+      return `rated an argument ${a.value}/10`
+    case 'vote_improvement':
+      return `voted ${a.vote} on a suggested improvement`
+    case 'start_plan':
+      return `started a project plan for ${quote(pr(a.proposalId), 60)}`
+    case 'plan_comment':
+      return `commented on a project plan: ${quote(a.text, 80)}`
+    case 'section_suggestion':
+      return `suggested content for a plan section: ${quote(a.text, 80)}`
   }
 }

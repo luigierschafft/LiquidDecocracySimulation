@@ -4,7 +4,15 @@
   "label": "Long-time resident",
   "age": 68,
   "role": "Long-time resident since 1976, retired teacher",
-  "background": "Came to Auroville as a young woman, taught at a school for 35 years, lives in one of the oldest settlements. Remembers when everything was decided in long meetings under a tree.",
+  "background": "Came to Auroville as a young woman, taught at a school for 35 years, lives in one of the oldest communities. Remembers when everything was decided in long meetings under a tree.",
+  "aurovilleLife": "Aurovilian since 1976, lives in Aspiration, one of the oldest communities. Retired from a Last School teaching job, receives maintenance, remembers the early Residents' Assembly days.",
+  "interests": [
+    "care for the elderly",
+    "the original spirit of the Charter",
+    "education and Last School",
+    "community kitchens and Solar Kitchen",
+    "how Auroville has changed since the 1970s"
+  ],
   "values": [
     "community",
     "the original ideals of Auroville",

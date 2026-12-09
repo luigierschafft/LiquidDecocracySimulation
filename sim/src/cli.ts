@@ -141,12 +141,18 @@ async function cmdLab(flags: Record<string, string | boolean>, offline: boolean)
     liveIntervalMs: liveMinutes ? liveMinutes * 60_000 : undefined,
     allPhases: flags['all-phases'] === true || typeof flags.focus === 'string',
     focus:
-      flags.focus === 'vote'
-        ? 'voting and debating. Vote on the proposals (approve / abstain / disapprove / strong_disapproval), say agree/disagree to statements, write pro or contra arguments under existing statements and proposals, answer other people, and suggest concrete improvements. Write a new proposal only if no existing proposal reflects your view. Do not open new topics.'
+      flags.focus === 'human'
+        ? 'behaving like a real, engaged member: read, vote where you have an opinion (proposals, improvements, agree/disagree/pass, rate arguments), and write: reply to others with arguments or comments, especially to real people (names without 🤖). Help with project plans when a proposal has support. Unless you are a lurker or delegator, write at least one thing in your own words on every visit (an argument, a reply, a statement or an improvement), not only votes. Open a new topic only if something from your own daily life is missing on the platform.'
+        : flags.focus === 'vote'
+        ? 'taking part: vote on proposals and on suggested improvements, say agree/disagree/pass to statements, rate how convincing arguments are, write pro or contra arguments, suggest improvements, and help with project plans (start one for a well-supported proposal, suggest content for its sections, comment). Write a new proposal only if no existing one reflects your view. Do not open new topics.'
         : typeof flags.focus === 'string'
           ? flags.focus
           : undefined,
     onRound: () => writeLabReport(dir, personas, log.events),
+    // Single scheduled rounds (--rounds 1 every few hours) keep memory and the topic limit between runs
+    memoryFile: offline ? undefined : path.join(SIM_DIR, 'runs', `memory_${cfg!.platformSlug}.json`),
+    activityBoost: flags.boost !== undefined ? Number(flags.boost) : Number(process.env.SIM_ACTIVITY_BOOST ?? 0.3),
+    topicsPerDay: flags['topics-per-day'] !== undefined ? Number(flags['topics-per-day']) : 1,
   })
   console.log(`\n✓ Fertig. Bericht: ${path.relative(process.cwd(), dir)}/bericht.md`)
   if (cfg) console.log(`  In der App: Plattform "${cfg.platformSlug}" wählen.`)

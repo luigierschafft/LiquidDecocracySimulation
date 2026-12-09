@@ -12,6 +12,10 @@ export const PersonaSchema = z.object({
   /** One line: who they are in the community */
   role: z.string().min(1),
   background: z.string().min(1),
+  /** Their place in Auroville: settlement, unit or service, status (Newcomer, Aurovilian …) */
+  aurovilleLife: z.string().optional(),
+  /** What they care about beyond any one scenario (used in lab mode for replies and new topics) */
+  interests: z.array(z.string()).default([]),
   values: z.array(z.string()).default([]),
   personality: z.string().min(1),
   /** How they write (language, length, tone, typos …) */
@@ -112,12 +116,17 @@ export type ResolvedAction =
   | { type: 'delegate'; toMemberId: string }
   | { type: 'revoke_delegation' }
   | { type: 'topic'; title: string; description: string }
+  | { type: 'rate_argument'; nodeId: string; value: number }
+  | { type: 'vote_improvement'; improvementId: string; vote: ProposalVote }
+  | { type: 'start_plan'; proposalId: string }
+  | { type: 'plan_comment'; planId: string; text: string }
+  | { type: 'section_suggestion'; sectionId: string; text: string }
 
 export type ActionType = ResolvedAction['type']
 
 /** Which actions make sense in which phase (mirrors the app's flow) */
 export const PHASE_ACTIONS: Record<IssueStatus, ActionType[]> = {
-  admission: ['statement', 'argument', 'rate', 'vote_statement', 'delegate', 'revoke_delegation'],
+  admission: ['statement', 'argument', 'rate', 'vote_statement', 'rate_argument', 'delegate', 'revoke_delegation'],
   discussion: [
     'statement',
     'argument',
@@ -126,6 +135,8 @@ export const PHASE_ACTIONS: Record<IssueStatus, ActionType[]> = {
     'proposal',
     'proposal_argument',
     'improvement',
+    'vote_improvement',
+    'rate_argument',
     'delegate',
     'revoke_delegation',
   ],
@@ -135,6 +146,11 @@ export const PHASE_ACTIONS: Record<IssueStatus, ActionType[]> = {
     'vote_statement',
     'proposal_argument',
     'vote_proposal',
+    'vote_improvement',
+    'rate_argument',
+    'start_plan',
+    'plan_comment',
+    'section_suggestion',
     'delegate',
     'revoke_delegation',
   ],
@@ -182,6 +198,7 @@ export interface NodeInfo {
   text: string
   authorId: string
   createdAt: string
+  ratings: { userId: string; rating: number }[]
 }
 
 export interface ProposalInfo {
@@ -191,7 +208,20 @@ export interface ProposalInfo {
   createdAt: string
   votes: { userId: string; vote: ProposalVote; isProxy: boolean }[]
   arguments: { id: string; type: 'pro' | 'contra'; text: string; authorId: string }[]
-  improvements: { id: string; text: string; authorId: string }[]
+  improvements: { id: string; text: string; authorId: string; votes: { userId: string; vote: ProposalVote }[] }[]
+  plan: PlanInfo | null
+}
+
+export interface PlanInfo {
+  id: string
+  sections: {
+    id: string
+    key: string
+    title: string
+    content: string
+    suggestions: { text: string; authorId: string }[]
+  }[]
+  comments: { text: string; authorId: string }[]
 }
 
 export interface DelegationInfo {

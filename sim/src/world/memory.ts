@@ -124,7 +124,7 @@ export class MemoryWorld implements World {
       case 'argument': {
         if (!s.statements.some((x) => x.id === a.statementId)) return { ok: false, error: 'Statement existiert nicht' }
         const id = randomUUID()
-        s.nodes.push({ id, statementId: a.statementId, parentId: a.parentId, type: a.stance, text: a.text, authorId: me, createdAt: this.now() })
+        s.nodes.push({ id, statementId: a.statementId, parentId: a.parentId, type: a.stance, text: a.text, authorId: me, createdAt: this.now(), ratings: [] })
         return { ok: true, createdId: id }
       }
       case 'rate':
@@ -154,7 +154,7 @@ export class MemoryWorld implements World {
       }
       case 'proposal': {
         const id = randomUUID()
-        s.proposals.push({ id, text: a.text, authorId: me, createdAt: this.now(), votes: [], arguments: [], improvements: [] })
+        s.proposals.push({ id, text: a.text, authorId: me, createdAt: this.now(), votes: [], arguments: [], improvements: [], plan: null })
         return { ok: true, createdId: id }
       }
       case 'proposal_argument':
@@ -163,7 +163,7 @@ export class MemoryWorld implements World {
         if (!p) return { ok: false, error: 'Proposal existiert nicht' }
         const id = randomUUID()
         if (a.type === 'proposal_argument') p.arguments.push({ id, type: a.stance, text: a.text, authorId: me })
-        else p.improvements.push({ id, text: a.text, authorId: me })
+        else p.improvements.push({ id, text: a.text, authorId: me, votes: [] })
         return { ok: true, createdId: id }
       }
       case 'vote_proposal': {
@@ -193,6 +193,40 @@ export class MemoryWorld implements World {
       }
       case 'topic':
         return { ok: true, createdId: this.createTopic(a.title, a.description, me) }
+      case 'rate_argument': {
+        const n = s.nodes.find((x) => x.id === a.nodeId)
+        if (!n) return { ok: false, error: 'Argument existiert nicht' }
+        n.ratings = n.ratings.filter((r) => r.userId !== me)
+        n.ratings.push({ userId: me, rating: a.value })
+        return { ok: true }
+      }
+      case 'vote_improvement': {
+        const imp = s.proposals.flatMap((p) => p.improvements).find((x) => x.id === a.improvementId)
+        if (!imp) return { ok: false, error: 'Verbesserung existiert nicht' }
+        imp.votes = imp.votes.filter((v) => v.userId !== me)
+        imp.votes.push({ userId: me, vote: a.vote })
+        return { ok: true }
+      }
+      case 'start_plan': {
+        const p = s.proposals.find((x) => x.id === a.proposalId)
+        if (!p) return { ok: false, error: 'Proposal existiert nicht' }
+        if (p.plan) return { ok: false, error: 'Plan existiert schon' }
+        const titles = ['Executive Summary', 'Problem Statement', 'Proposed Solution', 'Budget Breakdown', 'Timeline & Phases']
+        p.plan = { id: randomUUID(), sections: titles.map((t) => ({ id: randomUUID(), key: t, title: t, content: '', suggestions: [] })), comments: [] }
+        return { ok: true, createdId: p.plan.id }
+      }
+      case 'plan_comment': {
+        const plan = s.proposals.map((p) => p.plan).find((x) => x?.id === a.planId)
+        if (!plan) return { ok: false, error: 'Plan existiert nicht' }
+        plan.comments.push({ text: a.text, authorId: me })
+        return { ok: true }
+      }
+      case 'section_suggestion': {
+        const sec = s.proposals.flatMap((p) => p.plan?.sections ?? []).find((x) => x.id === a.sectionId)
+        if (!sec) return { ok: false, error: 'Abschnitt existiert nicht' }
+        sec.suggestions.push({ text: a.text, authorId: me })
+        return { ok: true }
+      }
     }
   }
 }

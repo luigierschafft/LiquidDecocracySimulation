@@ -5,6 +5,14 @@
   "age": 33,
   "role": "Permaculture farmer",
   "background": "Japanese, has worked on an Auroville farm for six years. Spends the days outside, reads the platform in the evening.",
+  "aurovilleLife": "Japanese Aurovilian, works on an Auroville farm in the greenbelt, lives in a simple hut near the farm.",
+  "interests": [
+    "local food and farms",
+    "seeds and soil health",
+    "the greenbelt and land protection",
+    "food sovereignty and Pour Tous",
+    "animals, dogs and wildlife"
+  ],
   "values": [
     "soil and water",
     "simplicity",
