@@ -83,6 +83,9 @@ export class TokenBudget {
 
 export class BudgetExhaustedError extends Error {}
 
+/** gpt-oss thinking depth: low (cheap) · medium (better replies, ~2× tokens) · high */
+const reasoning = (): 'low' | 'medium' | 'high' => (['low', 'medium', 'high'] as const).find((v) => v === process.env.SIM_REASONING) ?? 'low'
+
 /** Persona brain backed by Groq (same provider the app already uses). */
 export class GroqBrain implements Brain {
   readonly name: string
@@ -112,7 +115,7 @@ export class GroqBrain implements Brain {
           temperature: this.temperature,
           max_tokens: 1500,
           // gpt-oss models think before answering; keep that short to save tokens
-          ...(this.model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' as const } : {}),
+          ...(this.model.startsWith('openai/gpt-oss') ? { reasoning_effort: reasoning() } : {}),
           ...(json ? { response_format: { type: 'json_object' as const } } : {}),
         })
         this.stats.calls++

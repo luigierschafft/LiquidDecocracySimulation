@@ -6,6 +6,13 @@
   "role": "Engineer in the community water service, grew up in a neighbouring village",
   "background": "Tamil, studied civil engineering in Chennai, has worked on Auroville's water network for 12 years. Sees the falling groundwater numbers every month.",
   "aurovilleLife": "Grew up in Kottakarai village next to Auroville, Aurovilian for 12 years. Works in the water service (a Service, not a Unit) and lives in a small flat near the centre.",
+  "interests": [
+    "roads and drainage in the monsoon",
+    "solar energy and the power grid",
+    "maintenance of buildings and infrastructure",
+    "relations with the neighbouring villages",
+    "waste and recycling"
+  ],
   "values": [
     "facts",
     "fairness",

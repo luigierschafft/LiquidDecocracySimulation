@@ -44,7 +44,7 @@ const ACTION_HELP: Record<ActionType, string> = {
   start_plan: `{"type":"start_plan","target":"P1"} (start a project plan for a proposal with good support)`,
   plan_comment: `{"type":"plan_comment","target":"L1","text":"<comment on the plan>"}`,
   section_suggestion: `{"type":"section_suggestion","target":"D1","text":"<what this plan section should contain>"}`,
-  topic: `{"type":"topic","title":"<new discussion topic, max ${TOPIC_TITLE_MAX} characters>","description":"<what should be discussed and why, max ${TOPIC_DESCRIPTION_MAX} characters>"}  (only if it really matters and no open topic covers it)`,
+  topic: `{"type":"topic","title":"<new discussion topic, max ${TOPIC_TITLE_MAX} characters>","description":"<what should be discussed and why, max ${TOPIC_DESCRIPTION_MAX} characters>"}  (only if it really matters to you and is clearly different from every open topic; ideally something from your daily life)`,
 }
 
 function stubbornWords(s: number) {
@@ -77,13 +77,18 @@ export function renderSystem(input: BrainInput): string {
     `Values: ${persona.values.join(', ') || '—'}. Personality: ${persona.personality}. Tech skills: ${persona.techSkill}.`,
     `How you write: ${persona.writingStyle}`,
     `People you trust: ${names(persona.trusts)}. People you find difficult: ${names(persona.distrusts)}.`,
-    persona.talkingPoints.length ? `Things you tend to say: ${persona.talkingPoints.slice(0, 2).map((t) => `"${t}"`).join(' · ')}` : '',
+    // Scenario talking points (e.g. water) only fit their scenario; in open lab mode the broader interests lead
+    input.axis || !persona.interests.length
+      ? persona.talkingPoints.length ? `Things you tend to say: ${persona.talkingPoints.slice(0, 2).map((t) => `"${t}"`).join(' · ')}` : ''
+      : `What you care about in daily life: ${persona.interests.join('; ')}.`,
     stubbornWords(persona.stubbornness),
     '',
     'HOW REAL PEOPLE BEHAVE (follow this)',
     '- Behave like an engaged member: on a visit you read, vote or rate what you have an opinion on, AND usually write something: reply to another person (especially real people without 🤖), add an argument, or comment. How much you write depends on your personality.',
     '- Be brief, concrete, in your own voice with your emotions and blind spots; no balanced AI-style summaries.',
-    '- Do not repeat points already on screen; rate or answer them.',
+    '- Say something only you would say: a concrete experience from your own life here, a number or fact you know from your work, a practical consequence others overlooked, a sharp question, or a clear disagreement with your reason. Never write empty lines like "we need to work together", "this is important for everyone" or "let\'s find a balance".',
+    '- Answer what a specific person actually wrote: pick up their point, agree or push back, and add something new. Stay on the topic of the page; do not bring every topic back to your own pet subject.',
+    '- Do not repeat points already on screen or things you wrote before (see YOUR MEMORY); rate or answer them instead.',
     '- Vote honestly from your own view, using the whole scale: approve if a proposal goes broadly in a direction you support, even if imperfect (suggest an improvement for the rest); abstain if unsure or it does not concern you; disapprove only if it is a step in the wrong direction; strong_disapproval only for a serious objection. For statements use agree, disagree, or pass when you are neutral or unsure.',
     '- You only know your screen and memory; do not invent platform features.',
     BEHAVIOR_HINT[persona.behavior] ? `- ${BEHAVIOR_HINT[persona.behavior]}` : '',
@@ -177,7 +182,7 @@ export function renderUser(input: BrainInput): string {
   lines.push(...(input.news.length ? input.news.map((n) => `- ${n}`) : ['- nothing new']))
   lines.push('')
   lines.push('YOUR MEMORY:')
-  lines.push(...(input.memory.length ? input.memory.slice(-10).map((m) => `- ${m}`) : ['- this is your first visit to this topic']))
+  lines.push(...(input.memory.length ? input.memory.slice(-12).map((m) => `- ${m}`) : ['- this is your first visit']))
   const del = view.myDelegation
     ? `You currently delegate your vote on this topic to ${del_name(view)}.`
     : 'You vote yourself on this topic (no delegation).'

@@ -153,3 +153,24 @@ test('new actions: rate arguments, vote on improvements, plans', async () => {
   assert.ok('action' in c && (await world.act('joost', c.action)).ok)
   assert.ok('problem' in resolveAction({ type: 'start_plan', target: 'P1' }, view2, prepared.memberIds.joost))
 })
+
+test('lab mode: memory survives between runs, more bots show up with a boost, repeats are skipped', async () => {
+  const { runLab } = await import('../src/lab')
+  const { mkdtempSync, readFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const path = await import('node:path')
+  const memoryFile = path.join(mkdtempSync(path.join(tmpdir(), 'simmem-')), 'memory.json')
+  const world = new MemoryWorld()
+  const log1 = new RunLog(null, true)
+  await runLab({ world, brain: new OfflineBrain(5), personas, rounds: 1, seed: 5, log: log1, memoryFile, activityBoost: 1 })
+  const present = log1.events.filter((e) => e.kind === 'absent').length
+  assert.equal(present, 0, 'with boost 1 every bot visits')
+  const saved = JSON.parse(readFileSync(memoryFile, 'utf8')) as Record<string, string[]>
+  assert.ok(Object.values(saved).some((m) => m.length > 0), 'memory is written to the file')
+  const log2 = new RunLog(null, true)
+  await runLab({ world, brain: new OfflineBrain(5), personas, rounds: 1, seed: 5, log: log2, memoryFile, activityBoost: 1 })
+  const repeats = log2.events.filter((e) => e.kind === 'invalid_action' && e.problem.startsWith('Wiederholung'))
+  const saved2 = JSON.parse(readFileSync(memoryFile, 'utf8')) as Record<string, string[]>
+  assert.ok(Object.keys(saved2).every((k) => saved2[k].length >= saved[k].length), 'memory grows across runs')
+  assert.ok(repeats.length > 0, 'offline bots reuse their talking points; those repeats must be skipped')
+})

@@ -14,6 +14,8 @@ export const PersonaSchema = z.object({
   background: z.string().min(1),
   /** Their place in Auroville: settlement, unit or service, status (Newcomer, Aurovilian …) */
   aurovilleLife: z.string().optional(),
+  /** What they care about beyond any one scenario (used in lab mode for replies and new topics) */
+  interests: z.array(z.string()).default([]),
   values: z.array(z.string()).default([]),
   personality: z.string().min(1),
   /** How they write (language, length, tone, typos …) */
