@@ -14,12 +14,12 @@ export function PlayfulMenu() {
     : '/topics'
 
   return (
-    <div className="fixed top-3 right-4 z-50 flex flex-col items-end">
+    <div className="fixed top-2 right-1 sm:top-3 sm:right-4 z-50 flex flex-col items-end">
 
       {/* Hamburger button */}
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-12 h-12 flex flex-col items-center justify-center gap-1.5 rounded-full bg-white/80 backdrop-blur shadow-md active:scale-95 transition-transform"
+        className="w-10 h-10 sm:w-12 sm:h-12 flex flex-col items-center justify-center gap-1.5 rounded-full bg-white/80 backdrop-blur shadow-md active:scale-95 transition-transform"
         aria-label="Menu"
       >
         {open ? (

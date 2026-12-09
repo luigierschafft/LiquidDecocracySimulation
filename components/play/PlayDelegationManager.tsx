@@ -93,7 +93,7 @@ export function PlayDelegationManager({ userId, delegations: initial, members, a
   }
 
   return (
-    <div className="w-full max-w-xs flex flex-col gap-5">
+    <div className="w-full max-w-xs md:max-w-lg flex flex-col gap-5">
 
       {/* Active delegations */}
       {delegations.length > 0 && (

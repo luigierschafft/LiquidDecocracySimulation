@@ -32,7 +32,7 @@ export default async function PlayHelpPage() {
   }))
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-4 pt-6 pb-12">
+    <div className="min-h-screen flex flex-col items-center px-2 sm:px-4 pt-6 md:pt-12 pb-12">
       <HelpSession topics={topics} userId={user.id} />
       <Link href="/playful" className="mt-10 text-xs text-gray-400 underline">
         ← Back
