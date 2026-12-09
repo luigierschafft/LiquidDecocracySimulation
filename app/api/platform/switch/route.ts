@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server'
+import { safeNext } from '@/lib/config/routes'
 
 // GET: used by auth callback redirect chain
 // POST: used by client-side platform switcher
 export async function GET(request: Request) {
   const url = new URL(request.url)
   const slug = url.searchParams.get('slug')
-  const next = url.searchParams.get('next') ?? '/topics'
+  const next = safeNext(url.searchParams.get('next'))
 
   if (!slug) {
     return NextResponse.redirect(new URL('/platform-select', request.url))
