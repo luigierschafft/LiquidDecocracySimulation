@@ -114,7 +114,7 @@ export function StatementRating({ statementId, userId, currentRating, currentVot
       {/* Importance slider — completely independent from vote buttons */}
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-xs text-gray-500 shrink-0">Not important</span>
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-0.5 w-full sm:w-auto">
           {Array.from({ length: 11 }, (_, i) => i).map((val) => {
             const t = val / 10
             const bg = interpolateColor(t)
@@ -126,7 +126,7 @@ export function StatementRating({ statementId, userId, currentRating, currentVot
                 title={`${val}/10`}
                 disabled={loadingRating}
                 style={{ backgroundColor: bg }}
-                className={`w-6 h-6 rounded flex items-center justify-center text-xs font-bold transition-all border-2 ${
+                className={`flex-1 min-w-0 sm:flex-none sm:w-6 h-6 rounded flex items-center justify-center text-xs font-bold transition-all border-2 ${
                   isSelected ? 'border-terra-700 scale-110 shadow-md' : 'border-transparent hover:border-terra-400'
                 }`}
               >

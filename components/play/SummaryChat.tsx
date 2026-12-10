@@ -69,7 +69,7 @@ export function SummaryChat({ context }: Props) {
   }
 
   return (
-    <div className="w-full max-w-xs space-y-4">
+    <div className="w-full max-w-xs md:max-w-lg space-y-4">
 
       {/* Summary box */}
       <div className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-4">

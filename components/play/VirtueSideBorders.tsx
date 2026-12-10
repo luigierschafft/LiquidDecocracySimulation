@@ -52,7 +52,7 @@ function Sidebar({ top, bottom, side }: { top: Virtue; bottom: Virtue; side: 'le
   const textStyle: React.CSSProperties = {
     transform: `rotate(${rotate})`,
     whiteSpace: 'nowrap',
-    fontSize: 'clamp(13px, 4.2vw, 18px)',
+    fontSize: 'clamp(13px, 4.2vw, 20px)',
     fontWeight: 700,
     color: '#fff',
     letterSpacing: '0.02em',
@@ -109,10 +109,10 @@ export function VirtueSideBorders() {
 
   return (
     <>
-      <div className="fixed top-0 left-0 h-screen w-[11vw] sm:w-12 z-40 pointer-events-none">
+      <div className="fixed top-0 left-0 h-screen w-[11vw] sm:w-12 md:w-16 lg:w-20 z-40 pointer-events-none">
         <Sidebar top={VIRTUES[li0]} bottom={VIRTUES[li1]} side="left" />
       </div>
-      <div className="fixed top-0 right-0 h-screen w-[11vw] sm:w-12 z-40 pointer-events-none">
+      <div className="fixed top-0 right-0 h-screen w-[11vw] sm:w-12 md:w-16 lg:w-20 z-40 pointer-events-none">
         <Sidebar top={VIRTUES[ri0]} bottom={VIRTUES[ri1]} side="right" />
       </div>
     </>
