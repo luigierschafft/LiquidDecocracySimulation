@@ -69,6 +69,13 @@ export function PlayfulMenu() {
           >
             Classic
           </Link>
+          <Link
+            href="/chatbot"
+            onClick={() => setOpen(false)}
+            className="text-sm font-bold text-teal-700 hover:text-teal-800 bg-teal-50 rounded-xl px-4 py-2 w-full text-center transition-colors"
+          >
+            Chatbot
+          </Link>
         </div>
       )}
     </div>
