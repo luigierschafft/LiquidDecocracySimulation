@@ -51,7 +51,9 @@ export function Navbar({ showDelegation = true, showGovernance = false, showNoti
 
   async function signOut() {
     await supabase.auth.signOut()
-    window.location.href = '/'
+    // Forget the chosen forum so the next login starts with the forum choice again
+    document.cookie = 'x-platform=; path=/; max-age=0'
+    window.location.href = '/auth/login'
   }
 
   const navLinks = [
@@ -64,7 +66,12 @@ export function Navbar({ showDelegation = true, showGovernance = false, showNoti
     { href: '/chatbot', label: '💬 Chatbot', show: true },
   ].filter((l) => l.show)
 
-  if (pathname.startsWith('/playful')) return null
+  // Login and forum choice are standalone screens: no menu there
+  if (
+    pathname.startsWith('/playful') ||
+    pathname.startsWith('/auth') ||
+    pathname.startsWith('/platform-select')
+  ) return null
 
   return (
     <div className="fixed top-4 right-4 z-50">
