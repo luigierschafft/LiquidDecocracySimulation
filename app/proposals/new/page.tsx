@@ -6,7 +6,7 @@ import { getCurrentPlatformId } from '@/lib/platform'
 
 export const dynamic = 'force-dynamic'
 
-export default async function NewProposalPage() {
+export default async function NewProposalPage({ searchParams }: { searchParams?: { title?: string; description?: string } }) {
   const supabase = createClient()
   const { data: { user } } = await getUser()
   if (!user) redirect('/auth/login')
@@ -24,5 +24,12 @@ export default async function NewProposalPage() {
   }
 
   const platformId = await getCurrentPlatformId()
-  return <NewProposalForm platformId={platformId} />
+  // Prefill from the Talk chatbot (Mungo drafts title and description)
+  return (
+    <NewProposalForm
+      platformId={platformId}
+      initialTitle={searchParams?.title?.slice(0, 200)}
+      initialDescription={searchParams?.description?.slice(0, 3000)}
+    />
+  )
 }

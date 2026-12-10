@@ -13,7 +13,7 @@ const STARTERS = [
 ]
 
 /** Pull "→ question" lines out of an answer so they can be shown as tap-able chips. */
-function splitFollowUps(text: string) {
+export function splitFollowUps(text: string) {
   const followUps: string[] = []
   const body = text
     .split('\n')

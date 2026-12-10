@@ -15,7 +15,7 @@ export function MungoPanel({ children }: { children?: React.ReactNode }) {
       <div className="space-y-2 min-w-0">
         <p className="text-lg font-black text-gray-900 leading-snug">Hi, I&apos;m Mungo!</p>
         <p className="text-sm text-gray-600 leading-relaxed">
-          I explain topics and show you what people really said for and against. Your opinion is yours: I never tell you how to vote.
+          I help you find a topic or start a new one, explain it, and show what people really said for and against. Your opinion is yours: I never tell you how to vote.
         </p>
         {children}
       </div>
