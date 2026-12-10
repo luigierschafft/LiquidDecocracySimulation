@@ -17,7 +17,7 @@ const config: Config = {
           light: '#e09f77',
         },
         'auro-green': '#3d5c38',
-        sand: '#ecebe9',
+        sand: '#e3e1dd',
         terra: {
           50: '#fbf3ee', 100: '#f6e3d6', 200: '#edc5ab', 300: '#e09f77', 400: '#cf7444',
           500: '#bc5a24', 600: '#a84a0f', 700: '#8a3d0d', 800: '#6e310d', 900: '#57280d',
