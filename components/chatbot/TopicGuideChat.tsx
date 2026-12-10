@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import { StatementSwiper } from '@/components/play/StatementSwiper'
+import { StatementList } from '@/components/discussion/StatementList'
 
-type Msg = { role: 'user' | 'assistant'; content: string; widget?: 'statements' | null }
+type Msg = { role: 'user' | 'assistant'; content: string; widget?: 'statements' | 'list' | null }
 type Statement = { id: string; text: string }
 type ArgNode = { id: string; statement_id: string; type: 'pro' | 'contra'; text: string }
 
@@ -36,12 +37,16 @@ export function TopicGuideChat({
   statements,
   nodes,
   initialQuestion,
+  listStatements,
+  userId,
 }: {
   topicId: string
   topicTitle: string
   statements: Statement[]
   nodes: ArgNode[]
   initialQuestion?: string
+  listStatements: any[]
+  userId: string | null
 }) {
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState('')
@@ -63,7 +68,19 @@ export function TopicGuideChat({
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [messages, loading])
 
-  async function send(text: string) {
+  function showList() {
+    setMessages((m) => [
+      ...m,
+      { role: 'user', content: 'Show me all statements as a list' },
+      {
+        role: 'assistant',
+        content: 'Here are all statements, the most-rated and best-rated first. Scroll down to read and rate them.',
+        widget: 'list',
+      },
+    ])
+  }
+
+  async function send(text: string, mode?: 'summary') {
     const q = text.trim()
     if (!q || loading) return
     const next: Msg[] = [...messages, { role: 'user', content: q }]
@@ -75,7 +92,7 @@ export function TopicGuideChat({
       const res = await fetch('/api/topic-guide', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topicId, messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({ topicId, mode, messages: next.map(({ role, content }) => ({ role, content })) }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.answer) throw new Error(data.error || 'Something went wrong.')
@@ -118,6 +135,24 @@ export function TopicGuideChat({
               {m.widget === 'statements' && (
                 <div className="w-full flex justify-center rounded-2xl bg-[#f5f0eb] border border-amber-200/60 px-3 py-5">
                   <StatementSwiper statements={statements} nodes={nodes} topicId={topicId} topicTitle={topicTitle} />
+                </div>
+              )}
+              {m.widget === 'statements' && i === messages.length - 1 && !loading && (
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={showList} className="text-sm rounded-xl border border-accent/40 bg-white text-accent px-3 py-2 hover:bg-accent/10">
+                    📋 Show all statements as a list
+                  </button>
+                  <button
+                    onClick={() => send('Summarize the pro and contra arguments for me as text.', 'summary')}
+                    className="text-sm rounded-xl border border-accent/40 bg-white text-accent px-3 py-2 hover:bg-accent/10"
+                  >
+                    ✍️ Summarize pro &amp; contra as text
+                  </button>
+                </div>
+              )}
+              {m.widget === 'list' && (
+                <div className="w-full rounded-2xl bg-[#f5f0eb] border border-amber-200/60 p-3">
+                  <StatementList statements={listStatements} userId={userId} topicId={topicId} />
                 </div>
               )}
             </div>

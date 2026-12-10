@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { loadTopicContext, TOPIC_GUIDE_RULES } from '@/lib/ai/topic-guide'
+import { loadStatementList, loadTopicContext, TOPIC_GUIDE_RULES } from '@/lib/ai/topic-guide'
 import { TopicGuideChat } from '@/components/chatbot/TopicGuideChat'
 import { MungoPanel } from '@/components/chatbot/MungoPanel'
 
@@ -15,8 +15,12 @@ export default async function ChatbotTopicPage({
   searchParams?: { q?: string }
 }) {
   const supabase = createClient()
-  const ctx = await loadTopicContext(supabase, params.topicId)
+  const [ctx, { data: { user } }] = await Promise.all([
+    loadTopicContext(supabase, params.topicId),
+    supabase.auth.getUser(),
+  ])
   if (!ctx) notFound()
+  const listStatements = await loadStatementList(supabase, params.topicId, user?.id ?? null)
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-sand/40 to-background px-4 py-12">
@@ -38,6 +42,8 @@ export default async function ChatbotTopicPage({
               statements={ctx.statements}
               nodes={ctx.nodes}
               initialQuestion={searchParams?.q?.slice(0, 500)}
+              listStatements={listStatements}
+              userId={user?.id ?? null}
             />
             <details className="text-xs text-foreground/60 bg-white/60 rounded-xl border border-foreground/10 p-3">
               <summary className="cursor-pointer font-semibold">How Mungo works (the rules it follows)</summary>

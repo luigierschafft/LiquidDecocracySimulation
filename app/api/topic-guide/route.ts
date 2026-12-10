@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { chatComplete, chatProviderInfo, type ChatMessage } from '@/lib/ai/chat-provider'
-import { ARGUMENT_CARDS_HINT, buildSystemPrompt, loadTopicContext, wantsArguments } from '@/lib/ai/topic-guide'
+import { ARGUMENT_CARDS_HINT, SUMMARY_HINT, buildSystemPrompt, loadTopicContext, wantsArguments } from '@/lib/ai/topic-guide'
 import { MUNGO_DAILY_LIMIT, overDailyLimit } from '@/lib/ai/rate-limit'
 
 export const dynamic = 'force-dynamic'
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Please sign in first.' }, { status: 401 })
 
-  let body: { topicId?: string; messages?: ChatMessage[] }
+  let body: { topicId?: string; messages?: ChatMessage[]; mode?: string }
   try {
     body = await request.json()
   } catch {
@@ -41,11 +41,14 @@ export async function POST(request: Request) {
   if (!ctx) return NextResponse.json({ error: 'Topic not found' }, { status: 404 })
 
   // Asking about pro/contra opens the argument cards (same as Playful → Statement) inside the chat
-  const showCards = ctx.statements.length > 0 && wantsArguments(messages[messages.length - 1].content)
-  const system = buildSystemPrompt(ctx.text) + (showCards ? `\n\n${ARGUMENT_CARDS_HINT}` : '')
+  // A written summary (button under the cards) is asked for explicitly with mode 'summary'
+  const summary = body.mode === 'summary'
+  const showCards = !summary && ctx.statements.length > 0 && wantsArguments(messages[messages.length - 1].content)
+  const system =
+    buildSystemPrompt(ctx.text) + (summary ? `\n\n${SUMMARY_HINT}` : showCards ? `\n\n${ARGUMENT_CARDS_HINT}` : '')
 
   try {
-    const answer = await chatComplete({ system, messages })
+    const answer = await chatComplete({ system, messages, maxTokens: summary ? 900 : 700 })
     return NextResponse.json({
       answer: answer || 'Sorry, I could not answer that.',
       widget: showCards ? 'statements' : null,
