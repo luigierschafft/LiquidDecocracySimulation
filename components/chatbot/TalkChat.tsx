@@ -23,6 +23,18 @@ function forModel(m: Msg) {
   return { role: m.role, content: c }
 }
 
+const ARG_RE = /\b(pro|contra|kontra|for and against|pros and cons|arguments?|argumente?|dafür|dagegen)\b/i
+
+/** If the person asked about pro/contra before this answer, open the topic chat with that question. */
+function argQuestion(messages: Msg[], answerIndex: number) {
+  for (let j = answerIndex - 1; j >= 0; j--) {
+    if (messages[j].role === 'user') {
+      return ARG_RE.test(messages[j].content) ? `?q=${encodeURIComponent('What are the arguments for and against?')}` : ''
+    }
+  }
+  return ''
+}
+
 export function TalkChat() {
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState('')
@@ -87,7 +99,7 @@ export function TalkChat() {
               {m.topics?.map((t) => (
                 <Link
                   key={t.id}
-                  href={`/chatbot/${t.id}`}
+                  href={`/chatbot/${t.id}${argQuestion(messages, i)}`}
                   className="max-w-[90%] w-full sm:w-auto rounded-xl border border-accent/40 bg-white px-4 py-2.5 text-sm hover:bg-accent/5 transition-colors"
                 >
                   <span className="text-xs text-foreground/50 block">Talk about</span>

@@ -57,7 +57,7 @@ export async function loadTopicContext(supabase: SupabaseClient, topicId: string
   const { data: nodes } = ids.length
     ? await supabase
         .from('ev_discussion_nodes')
-        .select('statement_id, type, text')
+        .select('id, statement_id, type, text')
         .in('statement_id', ids)
         .in('type', ['pro', 'contra'])
     : { data: [] as any[] }
@@ -91,8 +91,18 @@ export async function loadTopicContext(supabase: SupabaseClient, topicId: string
     issue: { id: issue.id as string, title: issue.title as string, status: issue.status as string },
     stats: { statements: stmtList.length, arguments: (nodes ?? []).length, proposals: (proposals ?? []).length },
     text,
+    // Raw data for the argument cards shown inside the chat
+    statements: (stmtList as any[]).map((s) => ({ id: s.id as string, text: s.text as string })),
+    nodes: ((nodes ?? []) as any[]).map((n) => ({ id: n.id as string, statement_id: n.statement_id as string, type: n.type as 'pro' | 'contra', text: n.text as string })),
   }
 }
+
+/** Does the person want to see the arguments for and against? (English and German) */
+export function wantsArguments(text: string) {
+  return /\b(pro|contra|kontra|for and against|pros and cons|arguments?|argumente?|dafür|dagegen|für und gegen)\b/i.test(text)
+}
+
+export const ARGUMENT_CARDS_HINT = `The app is now showing the person the interactive argument cards for this topic (each statement with its pro and contra arguments; they can swipe to agree or disagree and add their own). Do NOT list the arguments yourself. Write one or two short sentences: say that the cards show the statements with pro and contra, and how to use them (swipe right to agree, left to disagree, add your own argument). You may add one short neutral observation, e.g. if one side has far fewer arguments.`
 
 export function buildSystemPrompt(contextText: string) {
   return `${TOPIC_GUIDE_RULES}\n\n<discussion_data>\n${contextText.replace(/<\/?discussion_data>/g, '')}\n</discussion_data>`
