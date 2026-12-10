@@ -61,7 +61,7 @@ export function Navbar({ showDelegation = true, showGovernance = false, showNoti
     { href: '/voting-cycles', label: 'Votes', show: false },
     { href: '/governance', label: 'Governance', show: false },
     { href: '/playful', label: '🐾 Play', show: true },
-    { href: '/chatbot', label: '💬 Chatbot', show: true },
+    { href: '/chatbot', label: '💬 Talk', show: true },
   ].filter((l) => l.show)
 
   if (pathname.startsWith('/playful')) return null

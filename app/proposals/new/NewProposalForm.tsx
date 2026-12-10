@@ -8,15 +8,17 @@ import type { Area } from '@/lib/types'
 
 interface Props {
   platformId: string | null
+  initialTitle?: string
+  initialDescription?: string
 }
 
-export function NewProposalForm({ platformId }: Props) {
+export function NewProposalForm({ platformId, initialTitle, initialDescription }: Props) {
   const router = useRouter()
   const supabase = createClient()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [areas, setAreas] = useState<Area[]>([])
-  const [form, setForm] = useState({ title: '', description: '', areaId: '', duration: '3_months' })
+  const [form, setForm] = useState({ title: initialTitle ?? '', description: initialDescription ?? '', areaId: '', duration: '3_months' })
 
   useEffect(() => {
     supabase.from('area').select('*').order('name').then(({ data }) => setAreas(data ?? []))
