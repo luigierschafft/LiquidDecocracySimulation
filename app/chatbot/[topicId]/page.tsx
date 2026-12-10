@@ -13,7 +13,7 @@ export default async function ChatbotTopicPage({ params }: { params: { topicId: 
   if (!ctx) notFound()
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sand/40 to-background px-4 py-12">
+    <div className="min-h-screen bg-background px-4 py-12">
       <div className="max-w-2xl mx-auto space-y-4">
         <Link href="/chatbot" className="text-sm text-foreground/50 hover:text-accent">← All topics</Link>
 

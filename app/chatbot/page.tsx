@@ -19,7 +19,7 @@ export default async function ChatbotHomePage() {
     .order('created_at', { ascending: false })
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sand/40 to-background px-4 py-16">
+    <div className="min-h-screen bg-background px-4 py-16">
       <div className="max-w-md mx-auto space-y-6">
         <div className="flex items-center gap-4">
           <Image src="/mongoose.png" alt="Mungo" width={72} height={84} className="shrink-0" />

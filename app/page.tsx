@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function LandingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sand/40 to-background">
+    <div className="min-h-screen bg-background">
       <section className="py-24 px-4">
         <div className="max-w-md mx-auto text-center space-y-6">
           <h1 className="text-5xl font-bold text-foreground leading-tight">

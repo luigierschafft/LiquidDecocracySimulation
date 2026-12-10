@@ -89,7 +89,7 @@ const features = [
 
 export default function HowToUsePage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-sand/30 to-background">
+    <div className="min-h-screen bg-background">
       <div className="max-w-2xl mx-auto px-4 py-16 space-y-16">
 
         {/* Header */}

@@ -26,7 +26,7 @@ export default async function TopicLayout({
   const planCount = planCountResult.count ?? 0
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background">
       <TopicHeader issue={issue} meta={meta} topicId={params.topicId} proposalCount={proposalCount} planCount={planCount} />
       <main className="max-w-4xl mx-auto px-4 py-6">{children}</main>
     </div>

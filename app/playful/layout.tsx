@@ -3,7 +3,7 @@ import { PlayfulMenu } from '@/components/play/PlayfulMenu'
 
 export default function PlayLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#f5f0eb]">
+    <div className="min-h-screen bg-background">
       <VirtueSideBorders />
       <PlayfulMenu />
       {/* Content sits between the fixed virtue borders */}
