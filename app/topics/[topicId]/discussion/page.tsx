@@ -4,6 +4,7 @@ import { StatementList } from '@/components/discussion/StatementList'
 import { AddStatementForm } from '@/components/discussion/AddStatementForm'
 import { CouncilOfElders } from '@/components/discussion/CouncilOfElders'
 import { getEffectiveModules } from '@/lib/modules'
+import { AurovilleInfoChat } from '@/components/chatbot/AurovilleInfoChat'
 
 export const dynamic = 'force-dynamic'
 
@@ -65,6 +66,7 @@ export default async function DiscussionPage({ params }: { params: { topicId: st
           See the analysis of this discussion
         </Link>
       </div>
+      {user && <AurovilleInfoChat />}
     </div>
   )
 }

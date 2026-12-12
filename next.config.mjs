@@ -1,5 +1,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Mungo reads the Auroville knowledge base from knowledge/auroville at runtime
+  experimental: {
+    outputFileTracingIncludes: {
+      '/api/topic-guide': ['./knowledge/auroville/**/*'],
+      '/api/talk': ['./knowledge/auroville/**/*'],
+      '/api/auroville-info': ['./knowledge/auroville/**/*'],
+    },
+  },
   async redirects() {
     return [
       {

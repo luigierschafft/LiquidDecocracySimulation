@@ -4,6 +4,7 @@ import { getCurrentPlatformId } from '@/lib/platform'
 import { chatComplete, type ChatMessage } from '@/lib/ai/chat-provider'
 import { buildTalkPrompt, loadTopicList, parseTalkAnswer } from '@/lib/ai/talk'
 import { MUNGO_DAILY_LIMIT, overDailyLimit } from '@/lib/ai/rate-limit'
+import { formatKnowledge, searchAurovilleKnowledge } from '@/lib/ai/auroville-knowledge'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,7 +40,13 @@ export async function POST(request: Request) {
 
   const topics = await loadTopicList(supabase, platformId)
   try {
-    const raw = await chatComplete({ system: buildTalkPrompt(topics), messages, maxTokens: 600 })
+    const facts = searchAurovilleKnowledge(messages[messages.length - 1].content, 3)
+    const system =
+      buildTalkPrompt(topics) +
+      (facts.length
+        ? `\n\nIf the person asks a general question about Auroville, answer it briefly from these checked facts only and name the source; then offer a fitting topic.\n<auroville_knowledge>\n${formatKnowledge(facts)}\n</auroville_knowledge>`
+        : '')
+    const raw = await chatComplete({ system, messages, maxTokens: 600 })
     const parsed = parseTalkAnswer(raw, topics)
     return NextResponse.json({ answer: parsed.text || 'Sorry, I could not answer that.', topics: parsed.topics, draft: parsed.draft })
   } catch (err) {
