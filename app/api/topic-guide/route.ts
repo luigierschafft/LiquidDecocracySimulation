@@ -3,8 +3,12 @@ import { createClient } from '@/lib/supabase/server'
 import { chatComplete, chatProviderInfo, type ChatMessage } from '@/lib/ai/chat-provider'
 import { ARGUMENT_CARDS_HINT, SUMMARY_HINT, buildSystemPrompt, loadTopicContext, wantsArguments } from '@/lib/ai/topic-guide'
 import { MUNGO_DAILY_LIMIT, overDailyLimit } from '@/lib/ai/rate-limit'
+import { formatKnowledge, searchAurovilleKnowledge } from '@/lib/ai/auroville-knowledge'
 
 export const dynamic = 'force-dynamic'
+
+const KNOWLEDGE_NOTE =
+  'Checked background facts about Auroville from the Auroville knowledge base follow. Use them only if the person asks about Auroville in general, mark them as "From the Auroville knowledge base" (not from this discussion) and mention the source briefly.'
 
 const MAX_HISTORY = 12
 const MAX_MESSAGE_CHARS = 1500
@@ -44,8 +48,11 @@ export async function POST(request: Request) {
   // A written summary (button under the cards) is asked for explicitly with mode 'summary'
   const summary = body.mode === 'summary'
   const showCards = !summary && ctx.statements.length > 0 && wantsArguments(messages[messages.length - 1].content)
+  const facts = summary || showCards ? [] : searchAurovilleKnowledge(messages[messages.length - 1].content, 3)
   const system =
-    buildSystemPrompt(ctx.text) + (summary ? `\n\n${SUMMARY_HINT}` : showCards ? `\n\n${ARGUMENT_CARDS_HINT}` : '')
+    buildSystemPrompt(ctx.text) +
+    (facts.length ? `\n\n${KNOWLEDGE_NOTE}\n<auroville_knowledge>\n${formatKnowledge(facts)}\n</auroville_knowledge>` : '') +
+    (summary ? `\n\n${SUMMARY_HINT}` : showCards ? `\n\n${ARGUMENT_CARDS_HINT}` : '')
 
   try {
     const answer = await chatComplete({ system, messages, maxTokens: summary ? 900 : 700 })
