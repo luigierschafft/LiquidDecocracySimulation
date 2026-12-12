@@ -1,16 +1,26 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { loadTopicContext, TOPIC_GUIDE_RULES } from '@/lib/ai/topic-guide'
+import { loadStatementList, loadTopicContext, TOPIC_GUIDE_RULES } from '@/lib/ai/topic-guide'
 import { TopicGuideChat } from '@/components/chatbot/TopicGuideChat'
 import { MungoPanel } from '@/components/chatbot/MungoPanel'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ChatbotTopicPage({ params }: { params: { topicId: string } }) {
+export default async function ChatbotTopicPage({
+  params,
+  searchParams,
+}: {
+  params: { topicId: string }
+  searchParams?: { q?: string }
+}) {
   const supabase = createClient()
-  const ctx = await loadTopicContext(supabase, params.topicId)
+  const [ctx, { data: { user } }] = await Promise.all([
+    loadTopicContext(supabase, params.topicId),
+    supabase.auth.getUser(),
+  ])
   if (!ctx) notFound()
+  const listStatements = await loadStatementList(supabase, params.topicId, user?.id ?? null)
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-sand/40 to-background px-4 py-12">
@@ -26,7 +36,15 @@ export default async function ChatbotTopicPage({ params }: { params: { topicId: 
 
         <div className="flex flex-col-reverse lg:grid lg:grid-cols-[1fr_280px] gap-6 items-start">
           <div className="w-full space-y-4">
-            <TopicGuideChat topicId={ctx.issue.id} topicTitle={ctx.issue.title} />
+            <TopicGuideChat
+              topicId={ctx.issue.id}
+              topicTitle={ctx.issue.title}
+              statements={ctx.statements}
+              nodes={ctx.nodes}
+              initialQuestion={searchParams?.q?.slice(0, 500)}
+              listStatements={listStatements}
+              userId={user?.id ?? null}
+            />
             <details className="text-xs text-foreground/60 bg-white/60 rounded-xl border border-foreground/10 p-3">
               <summary className="cursor-pointer font-semibold">How Mungo works (the rules it follows)</summary>
               <pre className="whitespace-pre-wrap font-sans mt-2 leading-relaxed">{TOPIC_GUIDE_RULES}</pre>

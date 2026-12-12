@@ -2,8 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
+import { StatementSwiper } from '@/components/play/StatementSwiper'
+import { StatementList } from '@/components/discussion/StatementList'
 
-type Msg = { role: 'user' | 'assistant'; content: string }
+type Msg = { role: 'user' | 'assistant'; content: string; widget?: 'statements' | 'list' | null }
+type Statement = { id: string; text: string }
+type ArgNode = { id: string; statement_id: string; type: 'pro' | 'contra'; text: string }
 
 const STARTERS = [
   'What is this topic about?',
@@ -27,18 +31,56 @@ export function splitFollowUps(text: string) {
   return { body, followUps: followUps.slice(0, 3) }
 }
 
-export function TopicGuideChat({ topicId, topicTitle }: { topicId: string; topicTitle: string }) {
+export function TopicGuideChat({
+  topicId,
+  topicTitle,
+  statements,
+  nodes,
+  initialQuestion,
+  listStatements,
+  userId,
+}: {
+  topicId: string
+  topicTitle: string
+  statements: Statement[]
+  nodes: ArgNode[]
+  initialQuestion?: string
+  listStatements: any[]
+  userId: string | null
+}) {
   const [messages, setMessages] = useState<Msg[]>([])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
 
+  // Coming from Talk with a question (e.g. "show me pro and contra"): ask it right away
+  const asked = useRef(false)
+  useEffect(() => {
+    if (initialQuestion && !asked.current) {
+      asked.current = true
+      send(initialQuestion)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuestion])
+
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [messages, loading])
 
-  async function send(text: string) {
+  function showList() {
+    setMessages((m) => [
+      ...m,
+      { role: 'user', content: 'Show me all statements as a list' },
+      {
+        role: 'assistant',
+        content: 'Here are all statements, the most-rated and best-rated first. Scroll down to read and rate them.',
+        widget: 'list',
+      },
+    ])
+  }
+
+  async function send(text: string, mode?: 'summary') {
     const q = text.trim()
     if (!q || loading) return
     const next: Msg[] = [...messages, { role: 'user', content: q }]
@@ -50,11 +92,11 @@ export function TopicGuideChat({ topicId, topicTitle }: { topicId: string; topic
       const res = await fetch('/api/topic-guide', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topicId, messages: next }),
+        body: JSON.stringify({ topicId, mode, messages: next.map(({ role, content }) => ({ role, content })) }),
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || !data.answer) throw new Error(data.error || 'Something went wrong.')
-      setMessages([...next, { role: 'assistant', content: data.answer }])
+      setMessages([...next, { role: 'assistant', content: data.answer, widget: data.widget ?? null }])
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong.')
     } finally {
@@ -71,7 +113,7 @@ export function TopicGuideChat({ topicId, topicTitle }: { topicId: string; topic
 
   return (
     <div className="rounded-2xl border border-foreground/10 bg-white shadow-sm flex flex-col">
-      <div className="p-4 space-y-3 min-h-[260px] max-h-[60vh] overflow-y-auto">
+      <div className="p-4 space-y-3 min-h-[260px] max-h-[75vh] overflow-y-auto">
         {!messages.length && (
           <div className="text-sm text-foreground/70 bg-sand/40 rounded-xl px-3 py-2">
             Hi, I&apos;m Mungo. Ask me anything about <strong>{topicTitle}</strong>. I only use what people
@@ -86,10 +128,33 @@ export function TopicGuideChat({ topicId, topicTitle }: { topicId: string; topic
               </div>
             </div>
           ) : (
-            <div key={i} className="flex justify-start">
-              <div className="max-w-[90%] rounded-2xl rounded-bl-sm bg-sand/40 px-3 py-2 text-sm text-foreground prose prose-sm max-w-none [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1">
+            <div key={i} className="flex flex-col items-start gap-3">
+              <div className="max-w-[90%] rounded-2xl rounded-bl-sm bg-sand/40 px-3 py-2 text-sm text-foreground [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:my-1">
                 <ReactMarkdown>{splitFollowUps(m.content).body}</ReactMarkdown>
               </div>
+              {m.widget === 'statements' && (
+                <div className="w-full flex justify-center rounded-2xl bg-[#f5f0eb] border border-amber-200/60 px-3 py-5">
+                  <StatementSwiper statements={statements} nodes={nodes} topicId={topicId} topicTitle={topicTitle} />
+                </div>
+              )}
+              {m.widget === 'statements' && i === messages.length - 1 && !loading && (
+                <div className="flex flex-wrap gap-2">
+                  <button onClick={showList} className="text-sm rounded-xl border border-accent/40 bg-white text-accent px-3 py-2 hover:bg-accent/10">
+                    📋 Show all statements as a list
+                  </button>
+                  <button
+                    onClick={() => send('Summarize the pro and contra arguments for me as text.', 'summary')}
+                    className="text-sm rounded-xl border border-accent/40 bg-white text-accent px-3 py-2 hover:bg-accent/10"
+                  >
+                    ✍️ Summarize pro &amp; contra as text
+                  </button>
+                </div>
+              )}
+              {m.widget === 'list' && (
+                <div className="w-full rounded-2xl bg-[#f5f0eb] border border-amber-200/60 p-3">
+                  <StatementList statements={listStatements} userId={userId} topicId={topicId} />
+                </div>
+              )}
             </div>
           )
         )}
