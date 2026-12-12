@@ -50,12 +50,13 @@ export function StatementCard({ statement, userId }: Props) {
         async () => {
           const { data } = await supabase
             .from('ev_statement_ratings')
-            .select('user_id, rating')
+            .select('user_id, rating, vote')
             .eq('statement_id', statement.id)
           if (data) {
             setLiveRatings(data)
-            const avg = data.length > 0
-              ? data.reduce((s, r) => s + r.rating, 0) / data.length
+            const rated = data.filter((r) => r.rating != null)
+            const avg = rated.length > 0
+              ? rated.reduce((s, r) => s + r.rating, 0) / rated.length
               : null
             setAvgRating(avg)
             if (userId) {
@@ -86,9 +87,6 @@ export function StatementCard({ statement, userId }: Props) {
         onClick={() => { setOpen((v) => !v); if (!open) setViewMode('split') }}
       >
         <p className="text-sm font-medium text-gray-900 leading-relaxed group-hover:text-terra-700 transition-colors">{statement.text}</p>
-        <p className="text-xs text-gray-500 group-hover:text-terra-300 transition-colors mt-1">
-          {open ? 'Click to close discussion' : 'Click to open discussion'}
-        </p>
       </div>
 
       {sourceLinks.length > 0 && (
@@ -128,18 +126,15 @@ export function StatementCard({ statement, userId }: Props) {
         </p>
       )}
 
+      {(open || argCount > 0) && (
       <div className="pt-1 border-t border-gray-100 flex items-center gap-2">
         <button
           onClick={() => { setOpen((v) => !v); if (!open) setViewMode('split') }}
           className={`text-xs px-3 py-1.5 rounded-lg font-medium transition-colors ${
-            open
-              ? 'bg-terra-600 text-white'
-              : argCount > 0
-              ? 'bg-forest-100 text-forest-700 hover:bg-forest-200'
-              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            open ? 'bg-terra-600 text-white' : 'bg-forest-100 text-forest-700 hover:bg-forest-200'
           }`}
         >
-          {open ? 'Hide Discussion' : argCount > 0 ? `${argCount} Arguments` : '+ Discuss'}
+          {open ? 'Hide Discussion' : `${argCount} Arguments`}
         </button>
 
         {open && (
@@ -163,6 +158,7 @@ export function StatementCard({ statement, userId }: Props) {
           </div>
         )}
       </div>
+      )}
 
       {open && viewMode === 'split' && (
         <div onClick={(e) => e.stopPropagation()}>
