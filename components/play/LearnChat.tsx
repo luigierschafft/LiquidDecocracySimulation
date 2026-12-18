@@ -46,7 +46,7 @@ export function LearnChat({ context }: Props) {
   }
 
   return (
-    <div className="w-full max-w-xs space-y-4">
+    <div className="w-full max-w-xs md:max-w-lg space-y-4">
 
       {/* Chat history */}
       {history.length === 0 ? (

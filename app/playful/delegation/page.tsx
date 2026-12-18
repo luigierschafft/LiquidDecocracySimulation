@@ -27,15 +27,15 @@ export default async function PlayDelegationPage() {
   ])
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-4 pt-6 pb-12">
+    <div className="min-h-screen flex flex-col items-center px-2 sm:px-4 pt-6 md:pt-12 pb-12">
 
       {/* Header + handstand mongoose */}
-      <div className="w-full max-w-xs relative mb-2">
-        <h1 className="text-2xl font-black text-gray-900 text-center">Delegation</h1>
-        <p className="text-xs text-gray-500 text-center mt-1 leading-relaxed">
+      <div className="w-full max-w-xs md:max-w-lg relative mb-2">
+        <h1 className="text-2xl md:text-4xl font-black text-gray-900 text-center">Delegation</h1>
+        <p className="text-xs md:text-sm text-gray-500 text-center mt-1 px-14 md:px-28 leading-relaxed">
           Here you can choose who you want to delegate your vote to.
         </p>
-        <div className="absolute -right-4 top-0 pointer-events-none">
+        <div className="absolute -right-3 top-0 md:right-0 md:-top-4 w-[64px] md:w-[90px] pointer-events-none">
           <Image
             src="/mongoose-handstand.png"
             alt="Mongoose handstand"
@@ -43,11 +43,12 @@ export default async function PlayDelegationPage() {
             height={110}
             placeholder="empty"
             style={{ background: 'transparent' }}
+            className="w-full h-auto"
           />
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-6 w-full flex justify-center">
         <PlayDelegationManager
           userId={user.id}
           delegations={(delegations ?? []) as any}

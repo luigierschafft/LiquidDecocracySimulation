@@ -35,15 +35,15 @@ export default async function PlayPlanPage({ params }: { params: { topicId: stri
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50 px-4 pt-6 pb-16">
-      <div className="max-w-xl mx-auto space-y-6">
+    <div className="min-h-screen bg-gradient-to-b from-amber-50 to-orange-50 px-2 sm:px-4 pt-6 md:pt-12 pb-16">
+      <div className="max-w-xl lg:max-w-3xl mx-auto space-y-6">
 
         {/* Header */}
         <div>
           <Link href={`/playful/${params.topicId}`} className="text-xs text-gray-400 underline">
             ← Back
           </Link>
-          <h1 className="text-xl font-black text-gray-900 leading-tight mt-2">{issue.title}</h1>
+          <h1 className="text-xl md:text-3xl font-black text-gray-900 leading-tight mt-2">{issue.title}</h1>
           <p className="text-sm text-amber-600 font-semibold mt-0.5">Plans</p>
         </div>
 

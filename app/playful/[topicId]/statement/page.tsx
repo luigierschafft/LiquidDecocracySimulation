@@ -35,10 +35,10 @@ export default async function PlayStatementPage({ params }: { params: { topicId:
     : { data: [] }
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-4 pt-6 pb-12">
+    <div className="min-h-screen flex flex-col items-center px-2 sm:px-4 pt-6 md:pt-12 pb-12">
 
-      <div className="w-full max-w-xs relative mb-6">
-        <h1 className="text-xl font-black text-gray-900 leading-tight">{issue.title}</h1>
+      <div className="w-full max-w-xs md:max-w-lg relative mb-6">
+        <h1 className="text-xl md:text-3xl font-black text-gray-900 leading-tight">{issue.title}</h1>
       </div>
 
       <StatementSwiper

@@ -54,11 +54,11 @@ export default async function PlayfulDiscussionPage({ params }: { params: { topi
   const { isForever, percentUsed, daysRemaining } = getTimelineInfo(issue)
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-4 pt-6 pb-12">
+    <div className="min-h-screen flex flex-col items-center px-2 sm:px-4 pt-6 md:pt-12 pb-12">
 
       {/* Header */}
-      <div className="w-full max-w-sm mb-6">
-        <h1 className="text-xl font-black text-gray-900 leading-tight text-center">{issue.title}</h1>
+      <div className="w-full max-w-sm md:max-w-2xl mb-6">
+        <h1 className="text-xl md:text-3xl font-black text-gray-900 leading-tight text-center">{issue.title}</h1>
         {issue.description && (
           <p className="text-xs text-gray-400 mt-1 text-center leading-relaxed">{issue.description}</p>
         )}
@@ -88,7 +88,7 @@ export default async function PlayfulDiscussionPage({ params }: { params: { topi
 
       {/* Add statement form */}
       {user && (
-        <div className="w-full max-w-sm mb-4">
+        <div className="w-full max-w-sm md:max-w-2xl mb-4">
           <AddStatementForm
             topicId={params.topicId}
             duplicateDetectionEnabled={modules.ai_duplicate_detection ?? false}
@@ -98,7 +98,7 @@ export default async function PlayfulDiscussionPage({ params }: { params: { topi
       )}
 
       {/* Statement list */}
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-sm md:max-w-2xl">
         <StatementList
           statements={statementsWithAvg}
           userId={user?.id ?? null}

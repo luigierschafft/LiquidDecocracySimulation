@@ -141,7 +141,7 @@ export function StatementSwiper({ statements, topicId, nodes }: Props) {
   }
 
   return (
-    <div className="flex flex-col items-center w-full max-w-xs">
+    <div className="flex flex-col items-center w-full max-w-xs md:max-w-lg">
 
       {/* Write New Statement — top */}
       {!showForm && !submitted && (

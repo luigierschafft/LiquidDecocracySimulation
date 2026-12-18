@@ -207,7 +207,7 @@ export function HelpSession({ topics, userId }: Props) {
   if (!session) return null
 
   return (
-    <div className="w-full max-w-xs flex flex-col items-center gap-4">
+    <div className="w-full max-w-xs md:max-w-lg flex flex-col items-center gap-4">
 
       {/* Instruction */}
       <p className="text-xs text-gray-500 text-center leading-relaxed px-2">

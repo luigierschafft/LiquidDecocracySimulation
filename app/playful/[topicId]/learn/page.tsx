@@ -48,10 +48,10 @@ export default async function PlayLearnPage({ params }: { params: { topicId: str
   const context = lines.join('\n')
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-4 pt-6 pb-12">
+    <div className="min-h-screen flex flex-col items-center px-2 sm:px-4 pt-6 md:pt-12 pb-12">
 
       {/* Header */}
-      <div className="w-full max-w-xs relative mb-6">
+      <div className="w-full max-w-xs md:max-w-lg relative mb-6">
         <h1 className="text-xl font-black text-gray-900 pr-16 leading-tight">
           {issue.title}<br />
           <span className="text-lg font-extrabold text-gray-500">Learn</span>
