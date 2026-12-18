@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { createClient } from '@/lib/supabase/browser'
 import type { Platform, PlatformMember } from '@/lib/types'
 
 interface Props {
@@ -34,8 +35,19 @@ export function PlatformSelectClient({ platforms, memberships, next }: Props) {
     await handleEnter(slug)
   }
 
+  async function handleSignOut() {
+    await createClient().auth.signOut()
+    document.cookie = 'x-platform=; path=/; max-age=0'
+    window.location.href = '/auth/login'
+  }
+
   return (
     <div className="grid gap-4">
+      {platforms.length === 0 && (
+        <p className="text-center text-sm text-foreground/50">
+          No forums yet. Ask an admin to create one.
+        </p>
+      )}
       {platforms.map((platform) => {
         const membership = membershipMap[platform.id]
         const isApproved = membership?.status === 'approved'
@@ -95,6 +107,12 @@ export function PlatformSelectClient({ platforms, memberships, next }: Props) {
           </div>
         )
       })}
+      <button
+        onClick={handleSignOut}
+        className="mx-auto mt-2 text-sm text-foreground/40 hover:text-foreground underline underline-offset-4"
+      >
+        Sign out
+      </button>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import { PROTECTED_ROUTES, ADMIN_ROUTES } from './lib/config/routes'
+import { PUBLIC_ROUTES, ADMIN_ROUTES } from './lib/config/routes'
 
 const PLATFORM_EXEMPT = ['/auth', '/platform-select', '/api', '/_next']
 
@@ -29,16 +29,23 @@ export async function middleware(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   const path = request.nextUrl.pathname
-  const isProtected = PROTECTED_ROUTES.some((r) => path.startsWith(r))
+  const isPublic = PUBLIC_ROUTES.some((r) => path.startsWith(r))
   const isAdmin = ADMIN_ROUTES.some((r) => path.startsWith(r))
-  const isPlatformExempt = PLATFORM_EXEMPT.some((r) => path.startsWith(r)) || path === '/'
+  const isPlatformExempt = PLATFORM_EXEMPT.some((r) => path.startsWith(r))
 
-  // 1. Auth guard: redirect to login if not authenticated
-  if ((isProtected || isAdmin) && !user) {
+  // 1. Auth guard: the login is the first screen. Without a session every
+  //    page (including / and /topics) redirects to the login.
+  if (!isPublic && !user) {
     const url = request.nextUrl.clone()
     url.pathname = '/auth/login'
-    url.searchParams.set('next', path)
+    url.search = ''
+    if (path !== '/') url.searchParams.set('next', path + request.nextUrl.search)
     return NextResponse.redirect(url)
+  }
+
+  // Already signed in: the login page leads on to the forum choice
+  if (user && path.startsWith('/auth/login')) {
+    return NextResponse.redirect(new URL('/platform-select', request.url))
   }
 
   // 2. Admin guard
@@ -54,7 +61,7 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 3. Platform guard: authenticated users without a platform cookie go to platform-select
+  // 3. Forum guard: signed-in users who have not chosen a forum (platform) go to the forum choice
   if (user && !isPlatformExempt) {
     const platformCookie = request.cookies.get('x-platform')?.value
     if (!platformCookie) {
