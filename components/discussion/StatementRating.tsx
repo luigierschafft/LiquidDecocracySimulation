@@ -1,95 +1,137 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/browser'
+
+type Vote = 'agree' | 'pass' | 'disagree'
 
 interface Props {
   statementId: string
   userId: string
   currentRating: number | null
-  currentVote: 'agree' | 'pass' | 'disagree' | null
+  currentVote: Vote | null
   avgRating: number | null
   ratings: any[]
   onRatingChange: (rating: number | null, newAvg: number | null) => void
-  onVoteChange?: (vote: 'agree' | 'pass' | 'disagree' | null) => void
+  onVoteChange?: (vote: Vote | null) => void
 }
 
-function interpolateColor(t: number): string {
-  // t in [0,1]: white -> purple (#7c3aed)
-  const r = Math.round(255 + (124 - 255) * t)
-  const g = Math.round(255 + (58 - 255) * t)
-  const b = Math.round(255 + (237 - 255) * t)
-  return `rgb(${r},${g},${b})`
+const MIN = 0
+const MAX = 10
+
+function averageWith(ratings: any[], userId: string, value: number | null): number | null {
+  const others = ratings.filter((r: any) => r.user_id !== userId && r.rating != null).map((r: any) => r.rating as number)
+  const all = value === null ? others : [...others, value]
+  return all.length > 0 ? all.reduce((s, v) => s + v, 0) / all.length : null
 }
 
 export function StatementRating({ statementId, userId, currentRating, currentVote, avgRating, ratings, onRatingChange, onVoteChange }: Props) {
-  const [selectedRating, setSelectedRating] = useState<number | null>(currentRating)
-  const [selectedVote, setSelectedVote] = useState<'agree' | 'pass' | 'disagree' | null>(currentVote)
-  const [loadingRating, setLoadingRating] = useState(false)
-  const [loadingVote, setLoadingVote] = useState(false)
+  const [selectedVote, setSelectedVote] = useState<Vote | null>(currentVote)
+  const [rating, setRating] = useState<number | null>(currentRating)
+  const [dragging, setDragging] = useState(false)
+  const voteSeq = useRef(0)
+  const ratingSeq = useRef(0)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const savedRating = useRef<number | null>(currentRating)
 
-  // ── Vote buttons (agree / pass / disagree) — with liquid democracy ───────
-  async function handleVote(vote: 'agree' | 'pass' | 'disagree') {
-    if (loadingVote) return
-    const next = vote === selectedVote ? null : vote
-    setLoadingVote(true)
-    if (next !== null) {
-      // Use API route so delegation proxy votes are applied
-      await fetch('/api/vote/statement', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ statement_id: statementId, vote: next }),
-      })
-    } else {
-      // Toggle off: clear this user's vote directly
-      const supabase = createClient()
-      await supabase.from('ev_statement_ratings')
-        .update({ vote: null })
-        .eq('statement_id', statementId)
-        .eq('user_id', userId)
-    }
+  // ── Vote buttons: colour changes at once, saving happens in the background ──
+  async function handleVote(vote: Vote) {
+    const previous = selectedVote
+    const next = vote === previous ? null : vote
     setSelectedVote(next)
     onVoteChange?.(next)
-    setLoadingVote(false)
-  }
+    const seq = ++voteSeq.current
 
-  // ── Importance slider (0–10) — independent from vote buttons ────────────
-  async function handleRatingClick(value: number) {
-    if (loadingRating) return
-    const next = value === selectedRating ? null : value
-    setLoadingRating(true)
-    const supabase = createClient()
-    if (next === null) {
-      await supabase.from('ev_statement_ratings')
-        .update({ rating: null })
-        .eq('statement_id', statementId)
-        .eq('user_id', userId)
-    } else {
-      await supabase.from('ev_statement_ratings').upsert(
-        { statement_id: statementId, user_id: userId, rating: next },
-        { onConflict: 'statement_id,user_id' }
-      )
+    let ok = true
+    try {
+      if (next !== null) {
+        // API route so delegation proxy votes are applied
+        const res = await fetch('/api/vote/statement', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ statement_id: statementId, vote: next }),
+        })
+        ok = res.ok
+      } else {
+        const { error } = await createClient()
+          .from('ev_statement_ratings')
+          .update({ vote: null })
+          .eq('statement_id', statementId)
+          .eq('user_id', userId)
+        ok = !error
+      }
+    } catch {
+      ok = false
     }
-    setSelectedRating(next)
-    setLoadingRating(false)
-
-    const updatedRatings = next === null
-      ? ratings.filter((r: any) => r.user_id !== userId)
-      : (() => {
-          const existingIdx = ratings.findIndex((r: any) => r.user_id === userId)
-          return existingIdx >= 0
-            ? ratings.map((r: any, i: number) => (i === existingIdx ? { ...r, rating: next } : r))
-            : [...ratings, { user_id: userId, rating: next }]
-        })()
-    const avg = updatedRatings.filter((r: any) => r.rating != null).length > 0
-      ? updatedRatings.filter((r: any) => r.rating != null).reduce((sum: number, r: any) => sum + r.rating, 0) / updatedRatings.filter((r: any) => r.rating != null).length
-      : null
-    onRatingChange(next, avg)
+    // Roll back only if no newer click happened meanwhile
+    if (!ok && seq === voteSeq.current) {
+      setSelectedVote(previous)
+      onVoteChange?.(previous)
+    }
   }
+
+  // ── Importance slider (0–10): click or drag the dot ──
+  function valueFromPointer(clientX: number): number {
+    const el = trackRef.current
+    if (!el) return MIN
+    const rect = el.getBoundingClientRect()
+    const t = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
+    return Math.round(MIN + t * (MAX - MIN))
+  }
+
+  async function commitRating(value: number) {
+    if (value === savedRating.current) return
+    const previous = savedRating.current
+    savedRating.current = value
+    onRatingChange(value, averageWith(ratings, userId, value))
+    const seq = ++ratingSeq.current
+    const { error } = await createClient()
+      .from('ev_statement_ratings')
+      .upsert({ statement_id: statementId, user_id: userId, rating: value }, { onConflict: 'statement_id,user_id' })
+    if (error && seq === ratingSeq.current) {
+      savedRating.current = previous
+      setRating(previous)
+      onRatingChange(previous, averageWith(ratings, userId, previous))
+    }
+  }
+
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    setDragging(true)
+    setRating(valueFromPointer(e.clientX))
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragging) return
+    setRating(valueFromPointer(e.clientX))
+  }
+
+  function onPointerUp(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragging) return
+    setDragging(false)
+    const value = valueFromPointer(e.clientX)
+    setRating(value)
+    commitRating(value)
+  }
+
+  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    const current = rating ?? 5
+    let next: number | null = null
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = Math.min(MAX, current + 1)
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = Math.max(MIN, current - 1)
+    if (e.key === 'Home') next = MIN
+    if (e.key === 'End') next = MAX
+    if (next === null) return
+    e.preventDefault()
+    setRating(next)
+    commitRating(next)
+  }
+
+  const pct = rating === null ? 0 : ((rating - MIN) / (MAX - MIN)) * 100
 
   return (
     <div className="space-y-2">
-      {/* Vote buttons — completely independent from slider */}
       <div className="flex items-center gap-1.5">
         {(['disagree', 'pass', 'agree'] as const).map((v) => {
           const active = selectedVote === v
@@ -102,8 +144,8 @@ export function StatementRating({ statementId, userId, currentRating, currentVot
             <button
               key={v}
               onClick={() => handleVote(v)}
-              disabled={loadingVote}
-              className={`flex-1 py-1.5 rounded-lg text-xs font-bold border-2 transition-all capitalize ${styles[v]}`}
+              aria-pressed={active}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold border-2 capitalize touch-manipulation ${styles[v]}`}
             >
               {v}
             </button>
@@ -111,38 +153,56 @@ export function StatementRating({ statementId, userId, currentRating, currentVot
         })}
       </div>
 
-      {/* Importance slider — completely independent from vote buttons */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-gray-500 shrink-0">Not important</span>
-        <div className="flex items-center gap-0.5">
-          {Array.from({ length: 11 }, (_, i) => i).map((val) => {
-            const t = val / 10
-            const bg = interpolateColor(t)
-            const isSelected = selectedRating === val
-            return (
-              <button
-                key={val}
-                onClick={() => handleRatingClick(val)}
-                title={`${val}/10`}
-                disabled={loadingRating}
-                style={{ backgroundColor: bg }}
-                className={`w-6 h-6 rounded flex items-center justify-center text-xs font-bold transition-all border-2 ${
-                  isSelected ? 'border-terra-700 scale-110 shadow-md' : 'border-transparent hover:border-terra-400'
-                }`}
+      {/* Importance: average: 6.3   not important ——●—— very important */}
+      <div className="flex items-center gap-x-3 gap-y-1 flex-wrap text-xs text-gray-500">
+        <span className="font-semibold text-gray-700 shrink-0">Importance:</span>
+        <span className="shrink-0">
+          average: <span className="font-semibold text-terra-700">{avgRating !== null ? avgRating.toFixed(1) : '–'}</span>
+        </span>
+        <div className="flex items-center gap-2 flex-1 min-w-[240px]">
+          <span className="shrink-0">not important</span>
+          <div
+            ref={trackRef}
+            role="slider"
+            tabIndex={0}
+            aria-label="Importance"
+            aria-valuemin={MIN}
+            aria-valuemax={MAX}
+            aria-valuenow={rating ?? undefined}
+            aria-valuetext={rating === null ? 'not rated' : `${rating} of 10`}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={() => setDragging(false)}
+            onKeyDown={onKeyDown}
+            className="relative flex-1 h-6 cursor-pointer touch-none select-none focus:outline-none group"
+          >
+            <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 h-1 rounded-full bg-gray-200" />
+            {rating !== null && (
+              <div
+                className="absolute left-0 top-1/2 -translate-y-1/2 h-1 rounded-full bg-terra-500"
+                style={{ width: `${pct}%` }}
+              />
+            )}
+            {rating !== null ? (
+              <div
+                className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-terra-600 border-2 border-white shadow group-focus-visible:ring-2 group-focus-visible:ring-terra-400 ${dragging ? 'scale-125' : ''} transition-transform`}
+                style={{ left: `${pct}%` }}
               >
-                {isSelected && (
-                  <span className={val >= 6 ? 'text-white' : 'text-terra-900'}>{val}</span>
+                {dragging && (
+                  <span className="absolute top-5 left-1/2 -translate-x-1/2 text-[10px] font-bold text-white bg-terra-700 rounded px-1">
+                    {rating}
+                  </span>
                 )}
-              </button>
-            )
-          })}
+              </div>
+            ) : (
+              <span className="absolute inset-0 flex items-center justify-center text-[10px] text-gray-400 pointer-events-none">
+                <span className="bg-white px-1">tap to rate</span>
+              </span>
+            )}
+          </div>
+          <span className="shrink-0">very important</span>
         </div>
-        <span className="text-xs text-gray-500 shrink-0">Very important</span>
-        {avgRating !== null && (
-          <span className="text-xs text-gray-500 ml-2">
-            avg: <span className="font-semibold text-terra-700">{avgRating.toFixed(1)}</span>
-          </span>
-        )}
       </div>
     </div>
   )
