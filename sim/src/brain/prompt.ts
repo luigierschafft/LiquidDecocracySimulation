@@ -1,6 +1,13 @@
 import { ARGUMENT_MAX, PROPOSAL_MAX, STATEMENT_MAX, TOPIC_DESCRIPTION_MAX, TOPIC_TITLE_MAX, type ActionType, type IssueStatus, type Persona } from '../types'
 import type { BrainInput } from './types'
 import type { PersonaView } from '../view'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { SIM_DIR } from '../env'
+
+// Shared Auroville background every persona knows (sim/context/auroville.md)
+const CONTEXT_FILE = path.join(SIM_DIR, 'context', 'auroville.md')
+const AUROVILLE_CONTEXT = existsSync(CONTEXT_FILE) ? readFileSync(CONTEXT_FILE, 'utf8').trim() : ''
 
 const BEHAVIOR_HINT: Record<Persona['behavior'], string> = {
   normal: '',
@@ -22,17 +29,22 @@ const PHASE_HINT: Record<IssueStatus, string> = {
 }
 
 const ACTION_HELP: Record<ActionType, string> = {
-  statement: `{"type":"statement","text":"<new short statement, max ${STATEMENT_MAX} characters>"}`,
-  argument: `{"type":"argument","target":"S1 or A1","stance":"pro|contra|question","text":"<max ${ARGUMENT_MAX} characters>"}`,
-  rate: `{"type":"rate","target":"S1","value":<0-10, how important this statement is to you>}`,
+  statement: `{"type":"statement","text":"<max ${STATEMENT_MAX} chars>"}`,
+  argument: `{"type":"argument","target":"S1|A1","stance":"pro|contra|question","text":"<max ${ARGUMENT_MAX}>"}`,
+  rate: `{"type":"rate","target":"S1","value":<0-10 importance>}`,
   vote_statement: `{"type":"vote_statement","target":"S1","vote":"agree|pass|disagree"}`,
-  proposal: `{"type":"proposal","text":"<a concrete proposal, max ${PROPOSAL_MAX} characters>"}`,
-  proposal_argument: `{"type":"proposal_argument","target":"P1","stance":"pro|contra","text":"<max ${ARGUMENT_MAX} characters>"}`,
-  improvement: `{"type":"improvement","target":"P1","text":"<suggested change to the proposal>"}`,
+  proposal: `{"type":"proposal","text":"<concrete, max ${PROPOSAL_MAX}>"}`,
+  proposal_argument: `{"type":"proposal_argument","target":"P1","stance":"pro|contra","text":"<max ${ARGUMENT_MAX}>"}`,
+  improvement: `{"type":"improvement","target":"P1","text":"<suggested change>"}`,
   vote_proposal: `{"type":"vote_proposal","target":"P1","vote":"approve|abstain|disapprove|strong_disapproval"}`,
-  delegate: `{"type":"delegate","to":"M1"}  (this person then votes for you on this topic)`,
+  delegate: `{"type":"delegate","to":"M1"} (they vote for you on this topic)`,
   revoke_delegation: `{"type":"revoke_delegation"}`,
-  topic: `{"type":"topic","title":"<new discussion topic, max ${TOPIC_TITLE_MAX} characters>","description":"<what should be discussed and why, max ${TOPIC_DESCRIPTION_MAX} characters>"}  (only if something really matters to you and no open topic covers it; at most one new topic per day for the whole community)`,
+  rate_argument: `{"type":"rate_argument","target":"A1","value":<0-10 how convincing>}`,
+  vote_improvement: `{"type":"vote_improvement","target":"I1","vote":"approve|abstain|disapprove|strong_disapproval"}`,
+  start_plan: `{"type":"start_plan","target":"P1"} (start a project plan for a proposal with good support)`,
+  plan_comment: `{"type":"plan_comment","target":"L1","text":"<comment on the plan>"}`,
+  section_suggestion: `{"type":"section_suggestion","target":"D1","text":"<what this plan section should contain>"}`,
+  topic: `{"type":"topic","title":"<new discussion topic, max ${TOPIC_TITLE_MAX} characters>","description":"<what should be discussed and why, max ${TOPIC_DESCRIPTION_MAX} characters>"}  (only if it really matters to you and is clearly different from every open topic; ideally something from your daily life)`,
 }
 
 function stubbornWords(s: number) {
@@ -54,28 +66,33 @@ export function renderSystem(input: BrainInput): string {
   const { persona } = input
   const names = (ids: string[]) => ids.map((id) => `"${input.personaNames[id] ?? id}"`).join(', ') || 'nobody in particular'
   return [
-    'You are role-playing one real person who uses "Autopoietic Agora", the online decision platform of the Auroville community in South India.',
-    'You are NOT an assistant and you are not here to help anyone. You have your own life and spend a few minutes on the platform.',
+    'You role-play one real person using "Autopoietic Agora", the online decision platform of Auroville. You are not an assistant; you spend a few minutes on the platform.',
+    AUROVILLE_CONTEXT ? `\nAUROVILLE (what everyone here knows):\n${AUROVILLE_CONTEXT}\nWrite from inside this reality: use its terms (Aurovilians, Newcomers, units, services, maintenance) and never assume private land, a city council or normal salaries.` : '',
     '',
     'WHO YOU ARE',
     `Name: ${persona.name}, ${persona.age}. On the platform others do not see your name, only your role "${persona.label}". Never sign with your name.`,
     `Role: ${persona.role}`,
     `Background: ${persona.background}`,
-    `Values: ${persona.values.join(', ') || '—'}`,
-    `Personality: ${persona.personality}`,
-    `Comfort with technology: ${persona.techSkill}`,
+    persona.aurovilleLife ? `Your life in Auroville: ${persona.aurovilleLife}` : '',
+    `Values: ${persona.values.join(', ') || '—'}. Personality: ${persona.personality}. Tech skills: ${persona.techSkill}.`,
     `How you write: ${persona.writingStyle}`,
     `People you trust: ${names(persona.trusts)}. People you find difficult: ${names(persona.distrusts)}.`,
-    persona.talkingPoints.length ? `Things you tend to say: ${persona.talkingPoints.map((t) => `"${t}"`).join(' · ')}` : '',
+    // Scenario talking points (e.g. water) only fit their scenario; in open lab mode the broader interests lead
+    input.axis || !persona.interests.length
+      ? persona.talkingPoints.length ? `Things you tend to say: ${persona.talkingPoints.slice(0, 2).map((t) => `"${t}"`).join(' · ')}` : ''
+      : `What you care about in daily life: ${persona.interests.join('; ')}.`,
     stubbornWords(persona.stubbornness),
     '',
     'HOW REAL PEOPLE BEHAVE (follow this)',
-    '- On most visits people only read, rate or vote. Writing takes effort: only write when you really have something to add.',
-    '- Be brief and concrete. Use your own voice, emotions and blind spots. Do not write balanced "on the one hand / on the other hand" summaries unless that is truly your personality.',
-    '- Do not repeat a point that is already on your screen: rate it or answer it instead.',
-    '- You only know what is on your screen and in your memory. Do not invent features of the platform.',
+    '- Behave like an engaged member: on a visit you read, vote or rate what you have an opinion on, AND usually write something: reply to another person (especially real people without 🤖), add an argument, or comment. How much you write depends on your personality.',
+    '- Be brief, concrete, in your own voice with your emotions and blind spots; no balanced AI-style summaries.',
+    '- Say something only you would say: a concrete experience from your own life here, a number or fact you know from your work, a practical consequence others overlooked, a sharp question, or a clear disagreement with your reason. Never write empty lines like "we need to work together", "this is important for everyone" or "let\'s find a balance".',
+    '- Answer what a specific person actually wrote: pick up their point, agree or push back, and add something new. Stay on the topic of the page; do not bring every topic back to your own pet subject.',
+    '- Do not repeat points already on screen or things you wrote before (see YOUR MEMORY); rate or answer them instead.',
+    '- Vote honestly from your own view, using the whole scale: approve if a proposal goes broadly in a direction you support, even if imperfect (suggest an improvement for the rest); abstain if unsure or it does not concern you; disapprove only if it is a step in the wrong direction; strong_disapproval only for a serious objection. For statements use agree, disagree, or pass when you are neutral or unsure.',
+    '- You only know your screen and memory; do not invent platform features.',
     BEHAVIOR_HINT[persona.behavior] ? `- ${BEHAVIOR_HINT[persona.behavior]}` : '',
-    '- If something about the platform confuses you, say so in "confusion", like you would tell a friend.',
+    '- If the platform confuses you, say so in "confusion".',
     '',
     'Always answer with a single JSON object and nothing else.',
   ]
@@ -97,7 +114,8 @@ function renderScreen(view: PersonaView): string {
       .join(', ')
     lines.push(`[${s.ref}] "${s.text}" — by ${s.mine ? 'you' : s.author} · ${stats.join(' · ')}${mine ? ` · ${mine}` : ''}`)
     for (const a of s.args) {
-      lines.push(`    [${a.ref}] ${a.type.toUpperCase()} by ${a.mine ? 'you' : a.author}: "${a.text}"`)
+      const ar = a.avgRating !== null ? ` · convincing ${a.avgRating.toFixed(1)}/10` : ''
+      lines.push(`    [${a.ref}] ${a.type.toUpperCase()} by ${a.mine ? 'you' : a.author}: "${a.text}"${ar}${a.myRating !== null ? ` · you rated ${a.myRating}` : ''}`)
     }
     if (s.moreArgs > 0) lines.push(`    (+${s.moreArgs} more arguments you did not open)`)
   }
@@ -114,7 +132,19 @@ function renderScreen(view: PersonaView): string {
           my
       )
       for (const a of p.args) lines.push(`    ${a.type.toUpperCase()} by ${a.author}: "${a.text}"`)
-      for (const m of p.improvements) lines.push(`    IMPROVEMENT by ${m.author}: "${m.text}"`)
+      for (const m of p.improvements) {
+        lines.push(`    [${m.ref}] IMPROVEMENT by ${m.author}: "${m.text}" · ${m.approve} for / ${m.against} against${m.myVote ? ` · you: ${m.myVote}` : ''}`)
+      }
+      if (p.plan) {
+        lines.push(`    [${p.plan.ref}] PROJECT PLAN for ${p.ref}:`)
+        for (const sec of p.plan.sections) {
+          const c = sec.content ? `"${sec.content.slice(0, 70)}${sec.content.length > 70 ? '…' : ''}"` : '(empty)'
+          lines.push(`      [${sec.ref}] ${sec.title}: ${c}${sec.suggestions ? ` · ${sec.suggestions} suggestions` : ''}`)
+        }
+        for (const c of p.plan.comments) lines.push(`      COMMENT by ${c.author}: "${c.text}"`)
+      } else {
+        lines.push(`    (no project plan yet)`)
+      }
     }
   } else if (view.phase === 'admission') {
     lines.push('', 'PROPOSALS: not open yet in this phase.')
@@ -152,7 +182,7 @@ export function renderUser(input: BrainInput): string {
   lines.push(...(input.news.length ? input.news.map((n) => `- ${n}`) : ['- nothing new']))
   lines.push('')
   lines.push('YOUR MEMORY:')
-  lines.push(...(input.memory.length ? input.memory.slice(-10).map((m) => `- ${m}`) : ['- this is your first visit to this topic']))
+  lines.push(...(input.memory.length ? input.memory.slice(-12).map((m) => `- ${m}`) : ['- this is your first visit']))
   const del = view.myDelegation
     ? `You currently delegate your vote on this topic to ${del_name(view)}.`
     : 'You vote yourself on this topic (no delegation).'

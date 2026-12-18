@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { applyProxyVotes } from '../../../lib/delegation/resolveProxy'
+import { SECTION_TEMPLATE } from '../../../lib/execution/sections'
 import type { SimConfig } from '../env'
 import type {
   TopicListItem,
@@ -313,6 +314,22 @@ export class SupabaseWorld implements World {
       pIds.length ? a.from('ev_proposal_arguments').select('id, proposal_id, type, text, author_id').in('proposal_id', pIds).order('created_at') : empty,
       pIds.length ? a.from('ev_proposed_improvements').select('id, proposal_id, text, author_id').in('proposal_id', pIds).order('created_at') : empty,
     ])
+    const impIds = (imps ?? []).map((x) => (x as { id: string }).id)
+    const nodeIds = (nodes ?? []).map((x) => (x as { id: string }).id)
+    const [{ data: impVotes }, { data: argRatings }, { data: plans }] = await Promise.all([
+      impIds.length ? a.from('ev_improvement_votes').select('improvement_id, user_id, vote').in('improvement_id', impIds) : empty,
+      nodeIds.length ? a.from('ev_argument_ratings').select('node_id, user_id, rating').in('node_id', nodeIds) : empty,
+      pIds.length ? a.from('ev_execution_plans').select('id, proposal_id').in('proposal_id', pIds) : empty,
+    ])
+    const planIds = (plans ?? []).map((x) => (x as { id: string }).id)
+    const [{ data: sections }, { data: comments }] = await Promise.all([
+      planIds.length ? a.from('ev_execution_sections').select('id, plan_id, key, title, content, sort_order').in('plan_id', planIds).order('sort_order') : empty,
+      planIds.length ? a.from('ev_execution_comments').select('plan_id, text, author_id, created_at').in('plan_id', planIds).order('created_at') : empty,
+    ])
+    const secIds = (sections ?? []).map((x) => (x as { id: string }).id)
+    const { data: secSuggestions } = secIds.length
+      ? await a.from('ev_section_improvements').select('section_id, text, author_id').in('section_id', secIds)
+      : { data: [] as Record<string, unknown>[] }
 
     const { data: delegations } = memberIdList.length
       ? await a.from('delegation').select('id, from_member_id, to_member_id, issue_id, area_id, unit_id').in('from_member_id', memberIdList)
@@ -360,6 +377,9 @@ export class SupabaseWorld implements World {
         text: n.text,
         authorId: n.author_id,
         createdAt: n.created_at,
+        ratings: rows<R>(argRatings)
+          .filter((r) => r.node_id === n.id)
+          .map((r) => ({ userId: r.user_id, rating: r.rating })),
       })),
       proposals: rows<R>(proposals).map((p) => ({
         id: p.id,
@@ -374,7 +394,35 @@ export class SupabaseWorld implements World {
           .map((x) => ({ id: x.id, type: x.type, text: x.text, authorId: x.author_id })),
         improvements: rows<R>(imps)
           .filter((x) => x.proposal_id === p.id)
-          .map((x) => ({ id: x.id, text: x.text, authorId: x.author_id })),
+          .map((x) => ({
+            id: x.id,
+            text: x.text,
+            authorId: x.author_id,
+            votes: rows<R>(impVotes)
+              .filter((v) => v.improvement_id === x.id)
+              .map((v) => ({ userId: v.user_id, vote: v.vote })),
+          })),
+        plan: (() => {
+          const pl = rows<R>(plans).find((x) => x.proposal_id === p.id)
+          if (!pl) return null
+          return {
+            id: pl.id,
+            sections: rows<R>(sections)
+              .filter((x) => x.plan_id === pl.id)
+              .map((x) => ({
+                id: x.id,
+                key: x.key,
+                title: x.title,
+                content: x.content ?? '',
+                suggestions: rows<R>(secSuggestions)
+                  .filter((g) => g.section_id === x.id)
+                  .map((g) => ({ text: g.text, authorId: g.author_id })),
+              })),
+            comments: rows<R>(comments)
+              .filter((x) => x.plan_id === pl.id)
+              .map((x) => ({ text: x.text, authorId: x.author_id })),
+          }
+        })(),
       })),
       delegations: rows<R>(delegations).map((d) => ({
         id: d.id,
@@ -513,6 +561,59 @@ export class SupabaseWorld implements World {
         if (error) return { ok: false, error: fmt(error) }
         await c.from('ev_topic_meta').insert({ issue_id: data.id, about: a.description, scope: a.description })
         return { ok: true, createdId: data.id }
+      }
+      case 'rate_argument': {
+        // app/api/vote/argument/route.ts
+        const { error } = await c
+          .from('ev_argument_ratings')
+          .upsert({ node_id: a.nodeId, user_id: me, rating: a.value, is_proxy: false }, { onConflict: 'node_id,user_id' })
+        if (error) return { ok: false, error: fmt(error) }
+        const proxy = await applyProxyVotes({
+          supabase: c,
+          writeClient: this.admin,
+          voterId: me,
+          issueId: this.topicId,
+          areaId: this.areaId,
+          tableName: 'ev_argument_ratings',
+          idField: 'node_id',
+          idValue: a.nodeId,
+          userField: 'user_id',
+          voteField: 'rating',
+          voteValue: a.value,
+        })
+        return proxyOutcome(proxy)
+      }
+      case 'vote_improvement': {
+        // components/proposals/ProposedImprovements.tsx
+        const { error } = await c
+          .from('ev_improvement_votes')
+          .upsert({ improvement_id: a.improvementId, user_id: me, vote: a.vote }, { onConflict: 'improvement_id,user_id' })
+        return error ? { ok: false, error: fmt(error) } : { ok: true }
+      }
+      case 'start_plan': {
+        // components/execution/CreateWorkspaceButton.tsx + the sections the plan page creates on first load
+        const { data: plan, error } = await c
+          .from('ev_execution_plans')
+          .insert({ issue_id: this.topicId, proposal_id: a.proposalId })
+          .select('id')
+          .single()
+        if (error || !plan) return { ok: false, error: fmt(error) }
+        await c.from('ev_execution_team').insert({ plan_id: plan.id, user_id: me, role: 'Team Lead', status: 'active', is_lead: true })
+        const { error: secError } = await c.from('ev_execution_sections').upsert(
+          SECTION_TEMPLATE.map((t) => ({ plan_id: plan.id, key: t.key, title: t.title, content: '', sort_order: t.sort_order })),
+          { onConflict: 'plan_id,key', ignoreDuplicates: true }
+        )
+        return secError ? { ok: true, createdId: plan.id, detail: `Plan angelegt, Abschnitte fehlgeschlagen: ${fmt(secError)}` } : { ok: true, createdId: plan.id }
+      }
+      case 'plan_comment': {
+        // components/execution/ExecutionComments.tsx
+        const { error } = await c.from('ev_execution_comments').insert({ plan_id: a.planId, author_id: me, text: a.text })
+        return error ? { ok: false, error: fmt(error) } : { ok: true }
+      }
+      case 'section_suggestion': {
+        // components/execution/SectionEditor.tsx ("suggest an improvement")
+        const { error } = await c.from('ev_section_improvements').insert({ section_id: a.sectionId, author_id: me, text: a.text })
+        return error ? { ok: false, error: fmt(error) } : { ok: true }
       }
       case 'revoke_delegation': {
         const { data, error } = await c.from('delegation').delete().eq('from_member_id', me).eq('issue_id', this.topicId).select('id')

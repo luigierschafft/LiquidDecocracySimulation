@@ -86,7 +86,7 @@ export function loadConfig(need: { supabase: boolean; llm: boolean }): SimConfig
     emailDomain: env.SIM_EMAIL_DOMAIN || 'agora-sim.example.com',
     titlePrefix: env.SIM_TITLE_PREFIX ?? '[Sim] ',
     allowSharedDb: env.SIM_ALLOW_SHARED_DB === '1',
-    dailyTokens: env.SIM_DAILY_TOKENS ? Number(env.SIM_DAILY_TOKENS) : 60000,
+    dailyTokens: env.SIM_DAILY_TOKENS ? Number(env.SIM_DAILY_TOKENS) : 150000,
     botPassword: env.SIM_BOT_PASSWORD || null,
   }
 }

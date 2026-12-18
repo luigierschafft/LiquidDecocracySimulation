@@ -5,6 +5,14 @@
   "age": 22,
   "role": "Born in Auroville, studies remotely, works in a café",
   "background": "Grew up here, both parents Aurovilians. Feels the 'old guard' decides everything and young people are not heard.",
+  "aurovilleLife": "Born in Auroville to Aurovilian parents, now 22, works in a café Unit and studies online. Finds it hard to get housing and a voice as a young person.",
+  "interests": [
+    "housing for young people",
+    "jobs and maintenance for the youth",
+    "a voice for the youth",
+    "night life, sports and things to do",
+    "mobility: buses, e-scooters, bicycles"
+  ],
   "values": [
     "freedom",
     "honesty",
